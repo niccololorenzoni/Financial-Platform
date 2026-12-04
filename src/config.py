@@ -4,68 +4,68 @@ It also loads the .env file (secrets and local settings, never committed) into t
 environment, so it must be imported before any value of .env is read. Every module
 of src/ imports it directly or through src.data, so this always happens first.
 """
-import os  # >> Importa il modulo standard os, che permette al programma di parlare con il sistema operativo; qui serve per os.environ, il dizionario delle variabili d'ambiente, cioè impostazioni scritte fuori dal codice (nel terminale o nel file .env), per esempio PROVIDER=mock; senza os le righe 25 e 32 non potrebbero leggere le impostazioni.
-from pathlib import Path  # >> Importa Path, la classe che rappresenta un percorso di file o cartella come oggetto: l'operatore / unisce i pezzi (Path("progetto") / "assets" dà progetto/assets) e .parent sale di una cartella; funziona uguale su Windows e Mac, mentre scrivere i percorsi come testo con "/" o "\" a mano darebbe problemi su uno dei due.
+import os
+from pathlib import Path
 
-APP_NAME = "FARSIGHT"  # >> Crea la costante APP_NAME con il nome della piattaforma, "FARSIGHT"; il nome in maiuscolo è la convenzione Python per una costante, cioè un valore che non va cambiato; ui/app.py lo usa come titolo della scheda del browser e come testo alternativo del logo, auth/web.py e auth/otp.py nella pagina di login e nel codice per l'app di autenticazione; tenerlo in un posto solo evita di doverlo cambiare in tre file.
+APP_NAME = "FARSIGHT"
 
-BASE_DIR = Path(__file__).resolve().parent.parent   # project folder (src/config.py -> ..)  # >> Crea BASE_DIR, la cartella del progetto: __file__ è il percorso di questo file, .../FARSIGHT_studio/src/config.py; .resolve() lo rende assoluto e completo; il primo .parent dà la cartella src e il secondo .parent dà FARSIGHT_studio, come dice il commento degli autori; serve perché tutti gli altri percorsi (assets, .env, database) partono da qui, e così funzionano qualunque sia la cartella da cui si lancia l'app.
-ASSETS_DIR = BASE_DIR / "assets"                    # style.css, logo: Dash serves this folder  # >> Crea ASSETS_DIR = FARSIGHT_studio/assets, la cartella con style.css, i loghi (farsight_logo_dark.svg...), le icone e title.js; ui/app.py la passa a Dash come assets_folder, e Dash serve automaticamente ai browser tutti i file che contiene all'indirizzo /assets/..., applicando da solo i CSS: è da qui che arriva l'aspetto grafico della dashboard.
+BASE_DIR = Path(__file__).resolve().parent.parent   # project folder (src/config.py -> ..)
+ASSETS_DIR = BASE_DIR / "assets"                    # style.css, logo: Dash serves this folder
 
 # Load .env BEFORE reading any setting below (values already set in the terminal win).
 # python-dotenv is optional: without it only the real environment variables are used.
-try:  # >> "try" apre un blocco protetto: se una riga al suo interno genera un errore, Python salta all'"except" corrispondente invece di fermare il programma; qui serve perché la libreria python-dotenv potrebbe non essere installata, e come spiega il commento degli autori è facoltativa.
-    from dotenv import load_dotenv  # >> Prova a importare la funzione load_dotenv dalla libreria python-dotenv, che sa leggere un file .env; se la libreria non c'è, questa riga genera un ImportError e Python salta subito alla riga 20.
-    load_dotenv(BASE_DIR / ".env")  # >> Legge il file FARSIGHT_studio/.env (BASE_DIR / ".env") e copia ogni riga del tipo NOME=valore nelle variabili d'ambiente del programma, dove os.environ potrà trovarle; non sovrascrive quelle già impostate nel terminale, che quindi vincono, come dice il commento degli autori; deve stare qui, prima delle righe che leggono PROVIDER e AUTO_REFRESH, altrimenti quelle righe vedrebbero i valori di default invece di quelli del .env.
-except ImportError:  # >> Questo except scatta solo con ImportError, l'errore che Python dà quando una libreria non è installata; catturare solo questo errore preciso, e non tutti, fa sì che altri problemi veri (per esempio un .env scritto male) non vengano nascosti.
-    pass  # >> "pass" è l'istruzione che non fa niente: serve perché Python richiede almeno una riga dentro un blocco except; il risultato è che senza dotenv l'app parte lo stesso e usa solo le variabili impostate nel terminale.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR / ".env")
+except ImportError:
+    pass
 
 # Active data provider = name of a file in src/providers/ ("yahoo", "mock", ...).
 # To change source without touching the code: PROVIDER=mock in .env (or in the terminal).
-PROVIDER = os.environ.get("PROVIDER", "yahoo")  # >> Crea PROVIDER, il nome della fonte dati attiva: os.environ.get("PROVIDER", "yahoo") legge la variabile PROVIDER e, se non esiste, usa "yahoo" come valore di riserva; il nome corrisponde a un file in src/providers/ (yahoo.py o mock.py), e get_provider in providers/__init__.py lo usa per caricare quel file; così, come dicono gli autori, si cambia fonte scrivendo PROVIDER=mock nel .env senza toccare il codice, utile per lavorare senza internet o nei test.
+PROVIDER = os.environ.get("PROVIDER", "yahoo")
 
 # the database is used as cache: the provider is asked again only after this time
-DATA_MAX_AGE_HOURS = 12  # >> Crea DATA_MAX_AGE_HOURS = 12: come dice il commento degli autori il database fa da cache, cioè da copia locale dei dati, e un dato viene richiesto di nuovo alla fonte solo se è più vecchio di 12 ore; main.py lo passa a DataService e refresh.py lo usa per decidere cosa aggiornare; senza questo limite l'app scaricherebbe tutto a ogni accesso, diventando lenta e rischiando di essere bloccata da Yahoo.
+DATA_MAX_AGE_HOURS = 12
 
 # after the login, update the database in the background (prices, dividends, fundamentals;
 # src/data/refresh.py). AUTO_REFRESH=false in .env switches it off (e.g. offline demo).
-AUTO_REFRESH = os.environ.get("AUTO_REFRESH", "true").strip().lower() != "false"  # >> Crea AUTO_REFRESH, vero o falso: legge la variabile AUTO_REFRESH (di riserva "true"), toglie gli spazi con .strip(), mette in minuscolo con .lower() e la confronta con != "false", quindi è False solo se qualcuno ha scritto proprio false, e qualunque altro valore lascia l'aggiornamento acceso; home.py la legge per decidere se dopo il login far partire in background l'aggiornamento del database di refresh.py; spegnerla serve per esempio per una demo senza internet.
+AUTO_REFRESH = os.environ.get("AUTO_REFRESH", "true").strip().lower() != "false"
 
 # asset classes, in the order of the menu: code used in the database -> label
-ASSET_CLASSES = {  # >> Crea ASSET_CLASSES, un dizionario: tra le graffe ci sono coppie chiave: valore e si cerca il valore con la chiave, per esempio ASSET_CLASSES["fx"] dà "Foreign Exchange"; la chiave è il codice salvato nel database, il valore è l'etichetta letta dall'utente; dal Python 3.7 i dizionari mantengono l'ordine di inserimento, ed è per questo che, come dicono gli autori, quest'ordine è l'ordine dei gruppi del menu Market costruito da home.py; ui/app.py lo usa anche per il percorso "Markets › Equity › ..." in cima a ogni pagina di mercato.
-    "equity": "Equity",  # >> Il codice "equity" (azioni) viene mostrato come "Equity": è il primo gruppo del menu Market, con borse come NYSE, NASDAQ e Borsa Italiana.
-    "fixed_income": "Fixed Income",  # >> Il codice "fixed_income" (obbligazioni e tassi) viene mostrato come "Fixed Income": è il secondo gruppo del menu, con il mercato dei Treasury americani; nel database si usa il trattino basso perché i codici non devono contenere spazi.
-    "derivatives": "Derivatives",  # >> Il codice "derivatives" viene mostrato come "Derivatives", il gruppo con CME, Eurex e Cboe; per questa classe non c'è una pagina dedicata, quindi i suoi mercati vengono disegnati dal modulo generico generic.py.
-    "commodities": "Commodities",  # >> Il codice "commodities" viene mostrato come "Commodities", il gruppo delle materie prime (energia, metalli, agricoltura), disegnato dalla pagina commodities.py.
-    "fx": "Foreign Exchange",  # >> Il codice "fx" viene mostrato come "Foreign Exchange", l'ultimo gruppo del menu, con le coppie di valute; anche questa classe non ha una pagina propria e usa generic.py.
+ASSET_CLASSES = {
+    "equity": "Equity",
+    "fixed_income": "Fixed Income",
+    "derivatives": "Derivatives",
+    "commodities": "Commodities",
+    "fx": "Foreign Exchange",
 }
 
 # label -> number of calendar days
-PERIODS = {"6 months": 180, "1 year": 365, "3 years": 3 * 365, "5 years": 5 * 365}  # >> Crea PERIODS, il dizionario dei periodi tra cui l'utente può scegliere nei menu dei grafici: l'etichetta mostrata, per esempio "1 year", e il numero di giorni di calendario corrispondente, 365; i valori sono calcoli che Python fa una volta sola al caricamento, quindi "3 years" vale 1095 e "5 years" 1825; li usano _common.py per costruire il menu e analytics/periods.py per tagliare i dati al periodo scelto.
+PERIODS = {"6 months": 180, "1 year": 365, "3 years": 3 * 365, "5 years": 5 * 365}
 # label -> code of the frequency of the chart
-FREQUENCIES = {"Daily": "D", "Weekly": "W", "Monthly": "M"}  # >> Crea FREQUENCIES, il dizionario delle frequenze del grafico dei prezzi: l'etichetta del menu e il codice che pandas capisce per raggruppare i dati, "D" giornaliero, "W" settimanale, "M" mensile (con resample("W") pandas trasforma i prezzi giornalieri in un prezzo per settimana); lo usano _common.py ed equity.py; con molti anni di dati la vista settimanale o mensile rende il grafico più leggibile.
+FREQUENCIES = {"Daily": "D", "Weekly": "W", "Monthly": "M"}
 
-TRADING_DAYS = 252   # used to annualise volatility and returns  # >> Crea TRADING_DAYS = 252, il numero medio di giorni in cui la borsa è aperta in un anno (365 meno weekend e festivi); analytics/returns.py lo usa per "annualizzare", cioè trasformare in valori annui, i rendimenti e la volatilità calcolati sui dati giornalieri, per esempio la volatilità annua è quella giornaliera per la radice di 252; usare 365 darebbe valori sbagliati, perché nei giorni di chiusura i prezzi non cambiano.
-RISK_FREE = 0.02     # annual risk-free rate used in the Sharpe ratio  # >> Crea RISK_FREE = 0.02, cioè il 2% annuo, il rendimento di un investimento considerato senza rischio (come un titolo di Stato a breve); serve per lo Sharpe ratio, che misura quanto rendimento in più rispetto a questo 2% si ottiene per ogni unità di rischio; lo usano _common.py, _compare.py ed equity.py nelle tabelle delle statistiche.
+TRADING_DAYS = 252   # used to annualise volatility and returns
+RISK_FREE = 0.02     # annual risk-free rate used in the Sharpe ratio
 
 # ---------------------------------------------------------------- home page
 # Main benchmarks shown on the home page, by asset class: (label, symbol in the DB, kind).
 # kind "price": up = green. kind "yield" (interest rates): up = red (bond prices fall),
 # and the change is shown in basis points. To change the home, edit this list.
-HOME_BENCHMARKS = {  # >> Crea HOME_BENCHMARKS, il dizionario che decide cosa compare nella home: per ogni classe di attività c'è una lista di tuple (etichetta mostrata, simbolo nel database, tipo); una tupla è un gruppo fisso di valori tra parentesi tonde; home.py la scorre e disegna una scheda per ogni tupla, raggruppate per classe; come dicono gli autori, per cambiare la home basta modificare questa lista, e ogni simbolo deve esistere nel database (seed.py lo crea), altrimenti la scheda resterebbe senza dati.
-    "equity": [("S&P 500", "^GSPC", "price"), ("Nasdaq Composite", "^IXIC", "price"),  # >> La sezione Equity della home inizia con l'S&P 500 (^GSPC, le 500 maggiori società USA) e il Nasdaq Composite (^IXIC); il tipo "price" vuol dire che sono prezzi, quindi una salita è mostrata in verde, come spiegano gli autori.
-               ("FTSE MIB", "FTSEMIB.MI", "price"), ("DAX", "^GDAXI", "price"),  # >> Seconda riga della lista Equity: il FTSE MIB della Borsa Italiana (FTSEMIB.MI) e il DAX tedesco (^GDAXI), entrambi di tipo prezzo.
-               ("CAC 40", "^FCHI", "price"), ("FTSE 100", "^FTSE", "price"),  # >> Il CAC 40 francese (^FCHI) e il FTSE 100 inglese (^FTSE), sempre schede di tipo prezzo nella sezione Equity.
-               ("Nikkei 225", "^N225", "price"), ("Hang Seng", "^HSI", "price")],  # >> Le ultime due schede Equity, il Nikkei 225 giapponese (^N225) e l'Hang Seng di Hong Kong (^HSI): in tutto la sezione Equity della home mostra 8 indici; la parentesi quadra chiude la lista.
-    "fixed_income": [("US Treasury 13W", "^IRX", "yield"), ("US Treasury 5Y", "^FVX", "yield"),  # >> La sezione Fixed Income della home: i rendimenti dei titoli di Stato USA a 13 settimane (^IRX) e a 5 anni (^FVX), di tipo "yield"; per i rendimenti, come spiegano gli autori, una salita è mostrata in rosso perché quando i tassi salgono i prezzi delle obbligazioni scendono, e la variazione è mostrata in punti base (1 punto base = 0,01%).
-                     ("US Treasury 10Y", "^TNX", "yield"), ("US Treasury 30Y", "^TYX", "yield")],  # >> Gli altri due rendimenti USA, a 10 anni (^TNX) e a 30 anni (^TYX); con i quattro insieme la home mostra i tassi dal breve al lunghissimo periodo.
-    "derivatives": [("VIX", "^VIX", "price"), ("E-mini S&P 500", "ES=F", "price")],  # >> La sezione Derivatives della home: il VIX (^VIX), l'indice della volatilità attesa dell'S&P 500 detto "indice della paura", e il future E-mini S&P 500 (ES=F); entrambi di tipo prezzo.
-    "commodities": [("Gold", "GC=F", "price"), ("Silver", "SI=F", "price"),  # >> La sezione Commodities della home inizia con oro (GC=F) e argento (SI=F); in Yahoo "=F" indica un contratto future.
-                    ("WTI Crude Oil", "CL=F", "price"), ("Brent Crude Oil", "BZ=F", "price"),  # >> I due petroli di riferimento: il WTI americano (CL=F) e il Brent europeo (BZ=F).
-                    ("Copper", "HG=F", "price"), ("Natural Gas", "NG=F", "price"),  # >> Rame (HG=F), spesso visto come un indicatore della salute dell'economia, e gas naturale (NG=F).
-                    ("Wheat", "ZW=F", "price")],  # >> Il grano (ZW=F), l'ultima delle 7 schede delle materie prime; la parentesi quadra chiude la lista.
-    "fx": [("EUR/USD", "EURUSD=X", "price"), ("GBP/USD", "GBPUSD=X", "price"),  # >> La sezione Foreign Exchange della home: i cambi EUR/USD (EURUSD=X, quanti dollari vale un euro) e GBP/USD; in Yahoo "=X" indica una coppia di valute.
-           ("USD/JPY", "USDJPY=X", "price"), ("EUR/GBP", "EURGBP=X", "price")],  # >> Gli ultimi due cambi, USD/JPY (quanti yen per un dollaro) ed EUR/GBP; la parentesi quadra chiude la lista e la graffa della riga seguente chiude il dizionario.
+HOME_BENCHMARKS = {
+    "equity": [("S&P 500", "^GSPC", "price"), ("Nasdaq Composite", "^IXIC", "price"),
+               ("FTSE MIB", "FTSEMIB.MI", "price"), ("DAX", "^GDAXI", "price"),
+               ("CAC 40", "^FCHI", "price"), ("FTSE 100", "^FTSE", "price"),
+               ("Nikkei 225", "^N225", "price"), ("Hang Seng", "^HSI", "price")],
+    "fixed_income": [("US Treasury 13W", "^IRX", "yield"), ("US Treasury 5Y", "^FVX", "yield"),
+                     ("US Treasury 10Y", "^TNX", "yield"), ("US Treasury 30Y", "^TYX", "yield")],
+    "derivatives": [("VIX", "^VIX", "price"), ("E-mini S&P 500", "ES=F", "price")],
+    "commodities": [("Gold", "GC=F", "price"), ("Silver", "SI=F", "price"),
+                    ("WTI Crude Oil", "CL=F", "price"), ("Brent Crude Oil", "BZ=F", "price"),
+                    ("Copper", "HG=F", "price"), ("Natural Gas", "NG=F", "price"),
+                    ("Wheat", "ZW=F", "price")],
+    "fx": [("EUR/USD", "EURUSD=X", "price"), ("GBP/USD", "GBPUSD=X", "price"),
+           ("USD/JPY", "USDJPY=X", "price"), ("EUR/GBP", "EURGBP=X", "price")],
 }
 # period buttons of the home: label -> horizon of src/analytics/periods.py
-HOME_PERIODS = {"1D": "1 day", "1M": "1 month", "6M": "6 months", "YTD": "YTD", "1Y": "1 year"}  # >> Crea HOME_PERIODS, il dizionario dei pulsanti di periodo della home: a sinistra l'etichetta corta scritta sul pulsante ("1D", "1M", "6M", "YTD", "1Y"), a destra il nome dell'orizzonte che analytics/periods.py sa calcolare; per esempio cliccando "YTD" (year to date, cioè da inizio anno) home.py chiede a periods.py la variazione dal primo gennaio a oggi, e le schede si aggiornano.
+HOME_PERIODS = {"1D": "1 day", "1M": "1 month", "6M": "6 months", "YTD": "YTD", "1Y": "1 year"}

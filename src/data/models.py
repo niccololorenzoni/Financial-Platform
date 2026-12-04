@@ -98,11 +98,11 @@ CREATE TABLE IF NOT EXISTS users (
     role          TEXT NOT NULL DEFAULT 'user',
     created_at    TEXT
 );
-"""  # >> Fine della stringa SCHEMA_SQL, che inizia alla riga 3: le righe in mezzo sono codice SQL dentro una stringa, quindi non possono avere commenti Python (finirebbero nella query). È lo schema del database scritto in SQL semplice, come dice la docstring: 8 istruzioni CREATE TABLE IF NOT EXISTS per le tabelle exchange (mercati), instrument (titoli), price (prezzi giornalieri, con chiave primaria titolo + data), dividend, fundamental, term_structure (curve), update_log (registro degli aggiornamenti) e users; IF NOT EXISTS fa sì che init_db in database.py possa eseguirlo a ogni avvio senza cancellare niente, creando solo le tabelle che mancano.
+"""
 
 # Columns added after the first release. init_db() adds them to existing databases
 # with ALTER TABLE ADD COLUMN (table, column, SQL definition).
-MIGRATION_COLUMNS: list[tuple[str, str, str]] = [  # >> Crea MIGRATION_COLUMNS, la lista delle colonne aggiunte dopo la prima versione del database: come spiegano i commenti degli autori, init_db le aggiunge ai database già esistenti con ALTER TABLE ADD COLUMN; ogni tupla è (tabella, colonna, definizione SQL); l'etichetta list[tuple[str, str, str]] documenta proprio questa forma.
-    ("exchange", "benchmark_symbol", "TEXT"),  # >> La colonna benchmark_symbol della tabella exchange, testo: il simbolo dell'indice di riferimento del mercato.
-    ("instrument", "instrument_type", "TEXT NOT NULL DEFAULT 'stock'"),  # >> La colonna instrument_type della tabella instrument: testo obbligatorio (NOT NULL) che vale "stock" se non indicato (DEFAULT); così i titoli dei database vecchi diventano azioni, e seed.py poi corregge i tipi giusti.
+MIGRATION_COLUMNS: list[tuple[str, str, str]] = [
+    ("exchange", "benchmark_symbol", "TEXT"),
+    ("instrument", "instrument_type", "TEXT NOT NULL DEFAULT 'stock'"),
 ]

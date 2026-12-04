@@ -1,24 +1,24 @@
 """Update/cache logic. The app reads from the DB; the provider is called only when data is stale."""
-from __future__ import annotations  # >> Fa leggere a Python le annotazioni di tipo (le etichette come "-> tuple[int, bool]" o ": Optional[str]") come semplice testo invece di valutarle al caricamento, così le forme moderne come tuple[int, bool] funzionano anche su versioni vecchie; non cambia il comportamento e deve stare prima di ogni altro import.
+from __future__ import annotations
 
-import logging  # >> Importa logging, il sistema standard di Python per scrivere messaggi nel terminale con un livello di importanza; qui serve a segnalare con log.warning i download falliti, per esempio quando manca internet, senza fermare l'app.
-from datetime import date, datetime, timedelta, timezone  # >> Importa quattro strumenti per le date dal modulo datetime: date è un giorno senza ora (date.today() dà per esempio 2026-11-30), datetime è giorno più ora, timedelta è una durata (timedelta(hours=12) vuol dire 12 ore, e si può sommare o sottrarre alle date), timezone.utc è il fuso orario universale, usato per confrontare gli orari degli aggiornamenti senza problemi di ora legale.
-from typing import Any, Callable, Optional  # >> Importa tre etichette di tipo: Any vuol dire "qualsiasi tipo", Callable "una funzione", Optional[X] "X oppure None"; servono solo a documentare cosa ricevono e restituiscono i metodi, Python non le controlla.
+import logging
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Callable, Optional
 
-import numpy as np  # >> Importa numpy con il nome breve np, la libreria per i calcoli numerici veloci su tabelle di numeri; qui serve solo np.allclose in _history_changed, che confronta due serie di prezzi tollerando minime differenze di arrotondamento.
-import pandas as pd  # >> Importa pandas con il nome breve pd, la libreria delle tabelle di dati: un DataFrame è una tabella con righe e colonne con nome (per esempio date sulle righe e Open, Close, Volume sulle colonne), una Series è una singola colonna; i prezzi viaggiano tra fonte dati, database e pagine sempre come DataFrame.
+import numpy as np
+import pandas as pd
 
-from .repository import PRICE_COLUMNS, Repository, _now  # >> Importa tre cose da repository.py (il punto vuol dire "dallo stesso pacchetto src/data"): PRICE_COLUMNS, la lista delle colonne dei prezzi nel database (open, high, low, close, adj_close, volume), usata per restituire una tabella vuota ma con le colonne giuste; Repository, la classe che legge e scrive il database; _now, la funzione che dà l'ora attuale UTC come testo, usata per registrare quando è iniziato un aggiornamento.
+from .repository import PRICE_COLUMNS, Repository, _now
 
-log = logging.getLogger(__name__)  # >> Crea il logger di questo file; __name__ vale "src.data.service", così i messaggi nel terminale dicono da quale file arrivano.
+log = logging.getLogger(__name__)
 
-DEFAULT_HISTORY_YEARS = 10  # >> Crea la costante DEFAULT_HISTORY_YEARS = 10: quando un titolo non ha ancora prezzi nel database se ne scaricano gli ultimi 10 anni; è il punto di partenza dello storico mostrato nei grafici, abbastanza lungo per i periodi di 5 anni della pagina.
+DEFAULT_HISTORY_YEARS = 10
 # days already in the database that are downloaded again, to check that the source
 # has not re-adjusted the history (dividend or split): see refresh_prices()
-OVERLAP_DAYS = 14  # >> Crea OVERLAP_DAYS = 14: come spiegano gli autori, a ogni aggiornamento si riscaricano anche gli ultimi 14 giorni già salvati, per controllare che la fonte non abbia "rettificato" lo storico dopo un dividendo o un frazionamento delle azioni; senza questo controllo, aggiungendo solo i giorni nuovi si creerebbe un falso salto nella serie dei prezzi.
+OVERLAP_DAYS = 14
 
 
-class DataService:  # >> CLASSE: è il "servizio dati", lo strato tra la fonte dei dati (Yahoo o mock) e il database: aggiorna il database solo quando i dati sono vecchi (fa da cache) e offre alle pagine metodi di lettura come get_prices e get_fundamentals; la fonte gli viene "iniettata", cioè passata da fuori al momento della creazione, così la stessa classe funziona con qualsiasi fonte; la crea main.py (service = DataService(...)) e la usano create_app in ui/app.py, tutte le pagine dei mercati, home.py, refresh.py e manage.py; nella dashboard non si vede direttamente, ma ogni tabella e grafico prende i dati da qui. HOW TO SAY IT: "DataService sits between the data provider and the database. The pages always read from the database, and the provider is called only when the stored data is older than the maximum age, so the database works as a cache. The provider is injected, so the same service works with Yahoo or with the mock source."
+class DataService:
     """Orchestrates provider -> DB. The provider is injected (a src.providers.base.DataProvider).
 
     Provider methods used (missing ones are skipped):
@@ -30,64 +30,64 @@ class DataService:  # >> CLASSE: è il "servizio dati", lo strato tra la fonte d
                                            dividend_yield); None values stay NULL in the DB
     """
 
-    def __init__(self, repository: Optional[Repository] = None, provider: Any = None,  # >> FUNZIONE: è il costruttore, il metodo speciale __init__ che Python esegue quando si crea un oggetto, per esempio DataService(repository, provider, max_age_hours=12) in main.py; self è l'oggetto che si sta creando; riceve il database, la fonte dati (Any perché può essere di qualsiasi classe) e, sulla riga seguente, l'età massima dei dati; nella dashboard non si vede niente, è logica interna. HOW TO SAY IT: "The constructor stores the repository, the provider and the maximum age of the data. If no repository is given, it opens the default database, so the service can also be created without arguments, for example in the tests."
-                 max_age_hours: float = 24) -> None:  # >> max_age_hours è l'età massima dei dati in ore, con 24 come valore di default se il chiamante non lo passa; main.py passa 12, il valore di DATA_MAX_AGE_HOURS in config.py; "-> None" dice che il costruttore non restituisce niente.
-        self.repo = repository or Repository()  # >> Salva il database nell'oggetto come self.repo: "repository or Repository()" usa quello passato oppure, se è None, ne apre uno nuovo nel percorso di default; self.repo è usato da tutti gli altri metodi e anche da fuori, per esempio create_app legge service.repo.get_exchanges().
-        self.provider = provider  # >> Salva la fonte dati in self.provider; può anche essere None, e in quel caso il servizio legge solo dal database senza mai scaricare nulla (gli altri metodi lo controllano prima di chiamarla).
-        self.max_age = timedelta(hours=max_age_hours)  # >> Trasforma il numero di ore in una durata vera, un oggetto timedelta, per esempio timedelta(hours=12); così is_fresh può confrontarla direttamente con la differenza tra due orari, invece di fare conti a mano con le ore.
+    def __init__(self, repository: Optional[Repository] = None, provider: Any = None,
+                 max_age_hours: float = 24) -> None:
+        self.repo = repository or Repository()
+        self.provider = provider
+        self.max_age = timedelta(hours=max_age_hours)
 
     # ------------------------------------------------------------ helpers
-    @property  # >> Il decoratore @property trasforma il metodo sottostante in un attributo calcolato: si scrive self._source senza parentesi, come se fosse una variabile, ma ogni volta Python esegue il metodo e ne restituisce il risultato.
-    def _source(self) -> str:  # >> FUNZIONE: restituisce il nome della fonte dati come testo, per esempio "yahoo" o "mock", da salvare nel database accanto a ogni dato per sapere da dove arriva; il trattino basso iniziale vuol dire che è interna alla classe; la usano _run, update_prices, refresh_prices e gli altri update di questo file; nella dashboard non si vede, è logica interna. L'istruzione continua sulle due righe seguenti grazie alla barra finale "\" della riga 42. HOW TO SAY IT: "_source is a property that returns the name of the active provider, like yahoo or mock. It is saved with every row, so we always know where a piece of data came from."
+    @property
+    def _source(self) -> str:
         return str(getattr(self.provider, "name", type(self.provider).__name__)) \
-            if self.provider is not None else ""  # >> Seconda parte del return delle due righe sopra, che usa la forma "A if condizione else B": se c'è una fonte dati, getattr(self.provider, "name", ...) legge il suo attributo name e, se non esiste, usa come riserva il nome della sua classe (type(...).__name__, per esempio "YahooProvider"), e str() lo trasforma in testo; se invece la fonte è None il chiamante riceve la stringa vuota "", così non c'è mai un errore.
+            if self.provider is not None else ""
 
-    def is_fresh(self, instrument_id: int, data_type: str) -> bool:  # >> FUNZIONE: dice se un tipo di dato di un titolo è "fresco", cioè aggiornato da meno dell'età massima (12 ore), restituendo True o False; riceve l'id del titolo e il tipo di dato ("prices", "dividends" o "fundamentals"); la chiamano _run e refresh_prices in questo file per saltare i titoli già aggiornati; nella dashboard non si vede, ma è il motivo per cui le pagine si aprono velocemente senza riscaricare tutto. HOW TO SAY IT: "is_fresh checks whether a piece of data was updated recently enough. It reads the time of the last successful update from the database and compares it with the maximum age, so fresh data is never downloaded again."
-        last = self.repo.last_update(instrument_id, data_type)  # >> Chiede al database, con last_update di repository.py, l'orario dell'ultimo aggiornamento riuscito di quel tipo di dato per quel titolo; restituisce un datetime oppure None se non è mai stato aggiornato.
-        return last is not None and datetime.now(timezone.utc) - last < self.max_age  # >> Il chiamante riceve True solo se un aggiornamento c'è stato (last is not None) e se è passato meno tempo dell'età massima: datetime.now(timezone.utc) - last dà una durata, per esempio 3 ore, che si confronta con self.max_age, 12 ore; l'ordine conta, perché con "and" se last è None la sottrazione non viene nemmeno fatta, ed è un bene perché sottrarre None darebbe errore.
+    def is_fresh(self, instrument_id: int, data_type: str) -> bool:
+        last = self.repo.last_update(instrument_id, data_type)
+        return last is not None and datetime.now(timezone.utc) - last < self.max_age
 
-    @staticmethod  # >> Il decoratore @staticmethod dice che il metodo sottostante non usa self, cioè non ha bisogno dell'oggetto: è una semplice funzione messa dentro la classe per ordine, e si chiama comunque come self._provider_symbol(...).
-    def _provider_symbol(instrument: dict) -> str:  # >> FUNZIONE: restituisce il simbolo da usare con la fonte dati per un titolo, per esempio "ENI.MI"; riceve il dizionario del titolo letto dal database; la chiamano update_prices, refresh_prices, update_dividends e update_fundamentals in questo file; nella dashboard non si vede, è logica interna. HOW TO SAY IT: "_provider_symbol returns the symbol the data source understands. It uses the provider symbol stored in the database, and falls back to the normal symbol when there is none."
-        return instrument.get("provider_symbol") or instrument["symbol"]  # >> Il chiamante riceve provider_symbol se è scritto nel database, altrimenti, grazie a "or", il simbolo normale del titolo; instrument.get(...) dà None se la chiave manca, mentre instrument["symbol"] c'è sempre; serve perché il simbolo interno e quello della fonte possono essere diversi, per esempio un id numerico nel CSV contro "AAPL" per Yahoo.
+    @staticmethod
+    def _provider_symbol(instrument: dict) -> str:
+        return instrument.get("provider_symbol") or instrument["symbol"]
 
-    def _run(self, instrument: dict, data_type: str, method: str,  # >> FUNZIONE: è il "motore" comune di tutti gli aggiornamenti: per un titolo e un tipo di dato controlla che la fonte abbia il metodo richiesto e che il dato non sia fresco, poi scarica con fetch, salva con save e registra l'esito nel registro degli aggiornamenti; restituisce (righe salvate, c'è stato un errore); non solleva mai errori, come dice la docstring; lo chiamano update_prices, refresh_prices, update_dividends e update_fundamentals; nella dashboard non si vede, ma è il motivo per cui un problema di rete non fa mai crashare la pagina. HOW TO SAY IT: "_run is the common engine of every update. It skips the work if the provider cannot do it or the data is still fresh, then downloads and saves the data and writes the result in the update log. Any error is caught and logged, so a network problem never crashes the app."
-             fetch: Callable[[], Any], save: Callable[[Any], int], force: bool) -> tuple[int, bool]:  # >> Gli altri parametri: method è il nome del metodo che la fonte deve avere, per esempio "get_prices"; fetch è una funzione senza argomenti che scarica i dati (Callable[[], Any]); save è una funzione che riceve i dati scaricati e li salva restituendo quante righe ha scritto (Callable[[Any], int]); force=True obbliga ad aggiornare anche se il dato è fresco; "-> tuple[int, bool]" è la coppia restituita. Passare fetch e save come funzioni permette di usare lo stesso codice per prezzi, dividendi e fondamentali.
+    def _run(self, instrument: dict, data_type: str, method: str,
+             fetch: Callable[[], Any], save: Callable[[Any], int], force: bool) -> tuple[int, bool]:
         """Fetch + save one data type. Never raises. Returns (rows, had_error)."""
-        if self.provider is None or not hasattr(self.provider, method):  # >> Se non c'è una fonte dati, oppure se la fonte non ha il metodo richiesto (hasattr controlla se un oggetto ha un attributo con quel nome; per esempio una fonte che non offre i dividendi), ...
-            return 0, False  # >> ... il chiamante riceve (0, False): zero righe e nessun errore, perché non poter scaricare un tipo di dato non è un errore ma una funzione non disponibile.
-        if not force and self.is_fresh(instrument["id"], data_type):  # >> Se non si sta forzando l'aggiornamento e il dato è ancora fresco secondo is_fresh, ...
-            return 0, False  # >> ... il chiamante riceve di nuovo (0, False) e non si scarica niente: è qui che il database fa da cache.
-        started = _now()  # >> Salva l'orario di inizio dell'aggiornamento come testo UTC, per esempio "2026-11-30 09:15:00", da scrivere poi nel registro insieme all'esito.
-        try:  # >> Apre un blocco protetto: se qualcosa va storto nel download o nel salvataggio, Python salta all'except della riga 66 invece di fermare l'app.
-            rows = save(fetch())  # >> Prima chiama fetch() che scarica i dati dalla fonte, poi passa il risultato a save, che li scrive nel database e restituisce il numero di righe salvate; l'ordine è dentro-fuori, come in matematica f(g(x)).
-            status = "ok" if rows > 0 else "empty"  # >> Decide l'esito da registrare: "ok" se è stata salvata almeno una riga, "empty" se la fonte ha risposto ma senza dati nuovi; è la forma "A if condizione else B".
-            self.repo.log_update(instrument["id"], data_type, status, rows, "", self._source, started)  # >> Scrive nel registro degli aggiornamenti (tabella update_log, tramite repo.log_update) titolo, tipo di dato, esito, numero di righe, messaggio di errore vuoto, nome della fonte e ora di inizio; è proprio questa riga che is_fresh leggerà la prossima volta per sapere che il dato è fresco.
-            return rows, False  # >> Il chiamante riceve (righe salvate, False): l'aggiornamento è riuscito.
-        except Exception as exc:  # noqa: BLE001  (provider/network errors must not crash the app)  # >> Cattura qualsiasi errore del blocco try, per esempio internet assente o un simbolo che Yahoo non conosce; "as exc" salva l'errore; come dice il commento degli autori, gli errori della fonte o della rete non devono mai far crashare l'app, ed è per questo che si catturano tutti.
-            log.warning("Update %s/%s failed: %s", instrument.get("symbol"), data_type, exc)  # >> Scrive un avviso nel terminale con il simbolo, il tipo di dato e l'errore, per esempio "Update ENI.MI/prices failed: ..."; ogni %s viene sostituito in ordine dai valori che seguono.
-            try:  # >> Un secondo try, dentro l'except: anche la scrittura del registro potrebbe fallire (per esempio con il database bloccato), e in quel caso non deve nascere un nuovo errore.
-                self.repo.log_update(instrument["id"], data_type, "error", 0, str(exc),  # >> Registra l'aggiornamento come "error", con 0 righe e il testo dell'errore (str(exc) trasforma l'errore in testo), così il problema resta visibile nel database; un aggiornamento in errore non conta come fresco, quindi verrà ritentato.
-                                     self._source, started)  # >> Ultimi due argomenti di log_update: il nome della fonte e l'ora di inizio dell'aggiornamento.
-            except Exception:  # noqa: BLE001  # >> Se anche la scrittura del registro fallisce, cattura l'errore; il commento degli autori "noqa: BLE001" dice che la cattura ampia è voluta.
-                pass  # >> "pass" non fa niente: l'errore del registro viene semplicemente ignorato, perché l'importante è non bloccare l'app.
-            return 0, True  # >> Il chiamante riceve (0, True): nessuna riga salvata e c'è stato un errore; refresh_prices e update_all usano questo True per contare gli errori.
+        if self.provider is None or not hasattr(self.provider, method):
+            return 0, False
+        if not force and self.is_fresh(instrument["id"], data_type):
+            return 0, False
+        started = _now()
+        try:
+            rows = save(fetch())
+            status = "ok" if rows > 0 else "empty"
+            self.repo.log_update(instrument["id"], data_type, status, rows, "", self._source, started)
+            return rows, False
+        except Exception as exc:  # noqa: BLE001  (provider/network errors must not crash the app)
+            log.warning("Update %s/%s failed: %s", instrument.get("symbol"), data_type, exc)
+            try:
+                self.repo.log_update(instrument["id"], data_type, "error", 0, str(exc),
+                                     self._source, started)
+            except Exception:  # noqa: BLE001
+                pass
+            return 0, True
 
     # ------------------------------------------------------------ updates
-    def update_prices(self, instrument: dict, start: Optional[str] = None,  # >> FUNZIONE: aggiorna i prezzi di un solo titolo: scarica solo dall'ultimo giorno già salvato in avanti (aggiornamento "incrementale"), oppure gli ultimi 10 anni se non ci sono prezzi; riceve il titolo e, facoltativi, start, end e force; restituisce (righe salvate, errore); la chiamano update_instrument e get_prices (con auto_update=True) in questo file; nella dashboard non si vede direttamente, ma fornisce i prezzi dei grafici. HOW TO SAY IT: "update_prices downloads the prices of one security and saves them. It only asks for the days after the last stored one, or ten years of history the first time, and it relies on _run for the cache check and the error handling."
-                      end: Optional[str] = None, force: bool = False) -> tuple[int, bool]:  # >> Gli altri parametri facoltativi: end è la data finale (None vuol dire fino a oggi) e force=True obbliga a scaricare anche se i prezzi sono freschi; "-> tuple[int, bool]" è la coppia (righe, errore).
-        last = self.repo.last_price_date(instrument["id"])  # >> Chiede al database l'ultima data per cui ci sono prezzi di questo titolo, per esempio "2026-11-28", oppure None se non ce ne sono.
-        default_start = (date.today() - timedelta(days=365 * DEFAULT_HISTORY_YEARS)).isoformat()  # >> Calcola la data di partenza di riserva, 10 anni fa: date.today() è la data di oggi, timedelta(days=365 * 10) è una durata di 3650 giorni, la sottrazione dà la data di 10 anni fa e .isoformat() la trasforma in testo nel formato "AAAA-MM-GG", per esempio "2016-12-02", quello che la fonte dati capisce.
-        start = start or last or default_start  # incremental update when we already have data  # >> Sceglie la data di partenza con una catena di "or", che restituisce il primo valore non vuoto: la data passata dal chiamante, altrimenti l'ultima data già salvata (come dice il commento degli autori, aggiornamento incrementale: si scaricano solo i giorni nuovi), altrimenti 10 anni fa; senza l'incrementale si riscaricherebbero ogni volta dieci anni di dati.
-        symbol = self._provider_symbol(instrument)  # >> Ricava il simbolo da usare con la fonte, per esempio "ENI.MI".
-        return self._run(  # >> Il chiamante riceve il risultato di _run, a cui passa tutto il necessario sulle righe seguenti; _run deciderà se scaricare davvero (cache) e gestirà gli errori.
-            instrument, "prices", "get_prices",  # >> I primi argomenti di _run: il titolo, il tipo di dato "prices" (con cui verrà registrato nel registro degli aggiornamenti) e il nome del metodo che la fonte deve avere, "get_prices".
-            lambda: self.provider.get_prices(symbol, start, end),  # >> La funzione fetch, scritta come "lambda": una funzione anonima scritta in una sola riga, per esempio lambda x: x + 1 è una funzione che aggiunge 1; questa non ha argomenti e, quando _run la chiamerà, scaricherà i prezzi dalla fonte tra start ed end; con la lambda il download non parte subito ma solo se _run decide che serve.
-            lambda df: self.repo.upsert_prices(instrument["id"], df, self._source),  # >> La funzione save, un'altra lambda che riceve la tabella scaricata (df) e la salva nel database con repo.upsert_prices, insieme al nome della fonte; restituisce il numero di righe scritte, che _run usa per decidere tra "ok" ed "empty".
-            force)  # >> L'ultimo argomento di _run, force, passato così com'è; la parentesi chiude la chiamata.
+    def update_prices(self, instrument: dict, start: Optional[str] = None,
+                      end: Optional[str] = None, force: bool = False) -> tuple[int, bool]:
+        last = self.repo.last_price_date(instrument["id"])
+        default_start = (date.today() - timedelta(days=365 * DEFAULT_HISTORY_YEARS)).isoformat()
+        start = start or last or default_start  # incremental update when we already have data
+        symbol = self._provider_symbol(instrument)
+        return self._run(
+            instrument, "prices", "get_prices",
+            lambda: self.provider.get_prices(symbol, start, end),
+            lambda df: self.repo.upsert_prices(instrument["id"], df, self._source),
+            force)
 
     # --------------------------------------------- bulk update (refresh after the login)
-    def refresh_prices(self, instruments: list[dict], last_day: Optional[str] = None,  # >> FUNZIONE: aggiorna i prezzi di molti titoli insieme con UN SOLO download in blocco dalla fonte, molto più veloce che uno per titolo, e controlla con una sovrapposizione di 14 giorni se la fonte ha rettificato lo storico: in quel caso riscarica tutta la serie di quel titolo, come spiega bene la docstring; riceve la lista dei titoli, l'ultimo giorno da salvare e una funzione on_progress facoltativa per segnalare l'avanzamento; restituisce i contatori {"updated", "rebuilt", "errors"}; la chiama refresh.py nell'aggiornamento in background dopo il login; nella dashboard si vede l'avanzamento nella riga sotto "Last close" della home. HOW TO SAY IT: "refresh_prices updates the prices of many securities with one bulk download. It downloads again the last fourteen stored days and compares them with the database: if the source has re-adjusted the history after a dividend or a split, the whole series of that security is rebuilt, otherwise only the new days are added. Errors are counted, never raised."
-                       on_progress: Optional[Callable[[int, int], None]] = None) -> dict:  # >> Gli ultimi parametri: on_progress è una funzione facoltativa che riceve due numeri, il titolo corrente e il totale, e viene chiamata dopo ogni titolo, così refresh.py può mostrare l'avanzamento; "-> dict" dice che il risultato è un dizionario.
+    def refresh_prices(self, instruments: list[dict], last_day: Optional[str] = None,
+                       on_progress: Optional[Callable[[int, int], None]] = None) -> dict:
         """Update the prices of many instruments with ONE bulk download of the provider.
 
         Why the overlap: the prices of the source are ADJUSTED for dividends and splits.
@@ -101,152 +101,152 @@ class DataService:  # >> CLASSE: è il "servizio dati", lo strato tra la fonte d
         (cache). Only days up to `last_day` (YYYY-MM-DD) are saved: no candle still open.
         Returns counters {"updated", "rebuilt", "errors"}; it never raises.
         """
-        counts = {"updated": 0, "rebuilt": 0, "errors": 0}  # >> Crea il dizionario dei contatori che il chiamante riceverà alla fine: quanti titoli hanno avuto prezzi nuovi, quanti sono stati ricostruiti per intero perché la fonte aveva rettificato lo storico, e quanti hanno dato errore; partono tutti da 0.
-        if self.provider is None:  # >> Se non c'è una fonte dati non si può scaricare niente, ...
-            return counts  # >> ... e refresh.py riceve i contatori tutti a zero, senza errori.
-        todo = [i for i in instruments if not self.is_fresh(i["id"], "prices")]  # >> Crea la lista todo dei titoli da aggiornare con una "list comprehension", la forma compatta [elemento for elemento in lista if condizione] che filtra una lista in una riga: tiene solo i titoli i cui prezzi NON sono freschi secondo is_fresh; i titoli aggiornati nelle ultime 12 ore vengono saltati, ed è questo che rende veloce riaprire la home.
-        last = {i["id"]: self.repo.last_price_date(i["id"]) for i in todo}  # >> Crea un dizionario id del titolo -> ultima data di prezzo salvata, per esempio {12: "2026-11-27", 13: None}, con una dict comprehension; lo usano le righe seguenti per capire quali titoli hanno già dati e da quando scaricare.
+        counts = {"updated": 0, "rebuilt": 0, "errors": 0}
+        if self.provider is None:
+            return counts
+        todo = [i for i in instruments if not self.is_fresh(i["id"], "prices")]
+        last = {i["id"]: self.repo.last_price_date(i["id"]) for i in todo}
         # the provider's `end` is exclusive: the day after last_day
-        stop = (pd.Timestamp(last_day) + pd.Timedelta(days=1)).date().isoformat() if last_day else None  # >> Calcola stop, la data finale da passare alla fonte: come dice il commento degli autori, per la fonte la data "end" è esclusa, quindi per includere last_day bisogna chiedere fino al giorno dopo: pd.Timestamp trasforma il testo in data, + pd.Timedelta(days=1) aggiunge un giorno e .date().isoformat() la rimette in testo, per esempio "2026-11-29" diventa "2026-11-30"; se last_day è None, stop è None e si scarica fino a oggi.
-        known = [i for i in todo if last[i["id"]]]  # >> Crea la lista known dei titoli che hanno già prezzi nel database (la loro ultima data non è None): solo questi entrano nel download in blocco, mentre quelli nuovi avranno il loro storico completo più sotto.
-        downloaded = {}  # >> Dizionario vuoto che conterrà i prezzi scaricati in blocco, simbolo -> tabella; resta vuoto se non ci sono titoli noti o se il download fallisce.
-        if known:  # >> Se c'è almeno un titolo con prezzi già salvati (una lista vuota vale False), si fa il download in blocco.
-            start = (pd.Timestamp(min(last[i["id"]] for i in known))  # >> Calcola la data di partenza comune a tutti: min(...) prende la più vecchia tra le ultime date dei titoli noti, così nessuno resta senza giorni; l'istruzione continua sulla riga seguente.
-                     - pd.Timedelta(days=OVERLAP_DAYS)).date().isoformat()  # >> ... e le toglie OVERLAP_DAYS, cioè 14 giorni, per riscaricare anche due settimane già salvate e poterle confrontare con il database; .date().isoformat() la trasforma in testo, per esempio "2026-11-13".
-            try:  # >> Apre un blocco protetto, perché il download in blocco può fallire, per esempio senza internet.
-                downloaded = self.provider.get_prices_many(  # >> Chiama get_prices_many della fonte, che con yfinance scarica tutti i simboli in UNA sola richiesta parallela e restituisce un dizionario simbolo -> tabella dei prezzi; è molto più veloce di centinaia di richieste separate, perché il tempo dipende dal numero di richieste più che dalla quantità di dati.
-                    [self._provider_symbol(i) for i in known], start, stop)  # >> Gli argomenti del download: la lista dei simboli per la fonte, costruita con una list comprehension, la data di partenza e la data finale.
-            except Exception as exc:  # noqa: BLE001  (offline: the single downloads will fail too)  # >> Se il download in blocco fallisce cattura l'errore; come dice il commento degli autori, se si è offline falliranno anche i download singoli, quindi non c'è bisogno di fermarsi qui: ci penserà _run a registrare gli errori titolo per titolo.
-                log.warning("Bulk price download failed: %s", exc)  # >> Scrive l'avviso nel terminale; downloaded resta vuoto e ogni titolo proverà il suo download singolo.
-        for n, instrument in enumerate(todo, 1):  # >> Ciclo su tutti i titoli da aggiornare: enumerate(todo, 1) dà a ogni giro sia un contatore che parte da 1 sia il titolo, per esempio (1, Apple), (2, Microsoft); il contatore n serve per l'avanzamento.
-            symbol = self._provider_symbol(instrument)  # >> Il simbolo da usare con la fonte per questo titolo.
-            first = self.repo.first_price_date(instrument["id"])  # >> La prima data di prezzo già salvata per il titolo, oppure None se non ce ne sono: serve per sapere da dove riscaricare la serie completa in caso di ricostruzione.
-            full_start = first or (date.today() - timedelta(days=365 * DEFAULT_HISTORY_YEARS)).isoformat()  # >> La data di partenza per uno storico completo: la prima data già salvata, così una ricostruzione copre esattamente lo stesso periodo, altrimenti 10 anni fa per un titolo nuovo.
-            state = {"rebuilt": False}  # >> Un piccolo dizionario per sapere se questo titolo è stato ricostruito; è un dizionario e non una semplice variabile perché la funzione fetch qui sotto deve poterlo modificare, e una funzione interna può cambiare il contenuto di un dizionario esterno ma non riassegnare una variabile esterna.
+        stop = (pd.Timestamp(last_day) + pd.Timedelta(days=1)).date().isoformat() if last_day else None
+        known = [i for i in todo if last[i["id"]]]
+        downloaded = {}
+        if known:
+            start = (pd.Timestamp(min(last[i["id"]] for i in known))
+                     - pd.Timedelta(days=OVERLAP_DAYS)).date().isoformat()
+            try:
+                downloaded = self.provider.get_prices_many(
+                    [self._provider_symbol(i) for i in known], start, stop)
+            except Exception as exc:  # noqa: BLE001  (offline: the single downloads will fail too)
+                log.warning("Bulk price download failed: %s", exc)
+        for n, instrument in enumerate(todo, 1):
+            symbol = self._provider_symbol(instrument)
+            first = self.repo.first_price_date(instrument["id"])
+            full_start = first or (date.today() - timedelta(days=365 * DEFAULT_HISTORY_YEARS)).isoformat()
+            state = {"rebuilt": False}
 
-            def fetch(instrument=instrument, symbol=symbol, full_start=full_start, state=state):  # >> FUNZIONE: definita dentro il ciclo, decide quali prezzi salvare per questo titolo: usa quelli del download in blocco se lo storico non è cambiato, altrimenti (o se il titolo manca dal blocco) scarica la serie completa da sola; restituisce la tabella dei prezzi; la chiama _run, che la riceve come argomento fetch; nella dashboard non si vede, è logica interna. I parametri con valore di default (instrument=instrument, ...) "congelano" i valori di questo giro del ciclo: senza, tutte le fetch vedrebbero i valori dell'ultimo giro. HOW TO SAY IT: "fetch decides which prices to save for one security. It uses the bulk download if the stored history is unchanged; otherwise it downloads the full series again. It also cuts the data at the last closed day, so an unfinished day is never stored."
-                frame = downloaded.get(symbol)  # >> Cerca i prezzi di questo simbolo nel download in blocco; .get dà None se il simbolo non c'è (titolo nuovo o download in blocco fallito).
-                if frame is None or self._history_changed(instrument["id"], frame):  # >> Se non ci sono prezzi dal blocco, oppure se _history_changed dice che sui giorni in comune i prezzi scaricati sono diversi da quelli salvati, cioè la fonte ha rettificato lo storico, ...
-                    state["rebuilt"] = frame is not None   # missing from the bulk: simply download  # >> ... segna il titolo come ricostruito solo se il motivo è la rettifica (frame non era None); come dice il commento degli autori, se il titolo mancava dal blocco si tratta di un semplice download, non di una ricostruzione.
-                    frame = self.provider.get_prices(symbol, full_start, stop)  # >> Scarica la serie completa del titolo da sola, dalla data di partenza completa fino a stop: sovrascrivendo tutto lo storico, la serie resta coerente con i nuovi prezzi rettificati.
-                if last_day is not None and not frame.empty:  # >> Se c'è un ultimo giorno da rispettare e la tabella non è vuota (.empty è True per una tabella senza righe), ...
-                    frame = frame[frame.index <= pd.Timestamp(last_day)]  # >> ... tiene solo le righe con data fino a last_day: frame.index sono le date, il confronto <= dà una serie di True/False e frame[...] tiene solo le righe True; serve a non salvare mai un giorno ancora in corso, la cui "candela" non è chiusa e cambierebbe ancora.
-                return frame  # >> _run riceve la tabella dei prezzi da salvare e la passa a save.
+            def fetch(instrument=instrument, symbol=symbol, full_start=full_start, state=state):
+                frame = downloaded.get(symbol)
+                if frame is None or self._history_changed(instrument["id"], frame):
+                    state["rebuilt"] = frame is not None   # missing from the bulk: simply download
+                    frame = self.provider.get_prices(symbol, full_start, stop)
+                if last_day is not None and not frame.empty:
+                    frame = frame[frame.index <= pd.Timestamp(last_day)]
+                return frame
 
-            rows, error = self._run(instrument, "prices", "get_prices", fetch,  # >> Esegue l'aggiornamento con _run, passando la funzione fetch appena definita; riceve la coppia (righe salvate, errore) e la spacchetta nelle due variabili rows ed error.
-                                    lambda df, i=instrument: self.repo.upsert_prices(i["id"], df, self._source),  # >> La funzione save, una lambda che salva la tabella con repo.upsert_prices; "i=instrument" congela il titolo di questo giro per lo stesso motivo spiegato su fetch.
-                                    force=True)  # >> force=True perché la verifica di freschezza è già stata fatta alla riga 107: _run non deve rifarla.
-            counts["updated"] += int(rows > 0)  # >> Aumenta il contatore "updated" se sono state salvate righe: int(True) vale 1 e int(False) vale 0, quindi si aggiunge 1 o 0 senza bisogno di un if.
-            counts["rebuilt"] += int(state["rebuilt"] and not error)  # >> Aumenta "rebuilt" solo se il titolo è stato ricostruito e non c'è stato errore.
-            counts["errors"] += int(error)  # >> Aumenta "errors" se _run ha segnalato un errore.
-            if on_progress:  # >> Se il chiamante ha passato una funzione di avanzamento (refresh.py lo fa), ...
-                on_progress(n, len(todo))  # >> ... la chiama con il titolo corrente e il totale, per esempio (37, 230): refresh.py li salva nel suo stato e la home li mostra come avanzamento dell'aggiornamento.
-        return counts  # >> refresh.py riceve i contatori {"updated", "rebuilt", "errors"}; li usa per mostrare il risultato e per capire se si è offline (se tutti i tentativi sono falliti).
+            rows, error = self._run(instrument, "prices", "get_prices", fetch,
+                                    lambda df, i=instrument: self.repo.upsert_prices(i["id"], df, self._source),
+                                    force=True)
+            counts["updated"] += int(rows > 0)
+            counts["rebuilt"] += int(state["rebuilt"] and not error)
+            counts["errors"] += int(error)
+            if on_progress:
+                on_progress(n, len(todo))
+        return counts
 
-    def _history_changed(self, instrument_id: int, frame: pd.DataFrame) -> bool:  # >> FUNZIONE: dice se la fonte ha rettificato lo storico di un titolo, confrontando le chiusure appena scaricate con quelle salvate nei giorni in comune; restituisce True se sono diverse; la chiama fetch dentro refresh_prices; nella dashboard non si vede, ma evita falsi salti nei grafici dopo un dividendo o un frazionamento. HOW TO SAY IT: "_history_changed compares the downloaded closing prices with the stored ones on the days they have in common. If they differ beyond a tiny tolerance, the source has re-adjusted the history, and the whole series must be downloaded again."
+    def _history_changed(self, instrument_id: int, frame: pd.DataFrame) -> bool:
         """True if the downloaded closes differ from the stored ones on the common days."""
-        stored = self.repo.get_prices(instrument_id, frame.index.min(), frame.index.max())["close"]  # >> Legge dal database i prezzi salvati del titolo nello stesso intervallo di date della tabella scaricata (dalla data minima alla massima del suo indice) e ne prende solo la colonna "close", una Series di pandas.
-        common = stored.index.intersection(frame.index)  # >> Trova le date presenti in entrambe le serie: .intersection dà gli elementi comuni a due indici, per esempio i 14 giorni di sovrapposizione.
-        if common.empty:  # >> Se non ci sono date in comune, ...
-            return False                     # nothing to compare: keep the incremental update  # >> ... come dice il commento degli autori non c'è niente da confrontare, quindi fetch riceve False e mantiene l'aggiornamento incrementale.
-        new, old = frame.loc[common, "Close"].astype(float), stored.loc[common].astype(float)  # >> Prende le chiusure delle date comuni dalle due serie: .loc[righe, colonna] seleziona per etichetta, e .astype(float) le converte in numeri decimali, così il confronto non dipende dal tipo usato; con la virgola si assegnano due variabili in una riga, new e old.
-        valid = new.notna() & old.notna()  # >> Crea una "maschera", una serie di True/False che è True solo dove entrambi i valori esistono: .notna() è True se il valore non è mancante (NaN), e & è l'"e" elemento per elemento; serve perché confrontare valori mancanti darebbe sempre "diverso".
-        return not np.allclose(new[valid], old[valid], rtol=1e-4, atol=1e-8)  # >> fetch riceve True se le due serie sono diverse: np.allclose confronta i valori uno a uno con una tolleranza relativa dello 0,01% (rtol=1e-4) e assoluta minima (atol=1e-8), così piccole differenze di arrotondamento non contano, e "not" inverte il risultato; new[valid] tiene solo i giorni validi della maschera.
+        stored = self.repo.get_prices(instrument_id, frame.index.min(), frame.index.max())["close"]
+        common = stored.index.intersection(frame.index)
+        if common.empty:
+            return False                     # nothing to compare: keep the incremental update
+        new, old = frame.loc[common, "Close"].astype(float), stored.loc[common].astype(float)
+        valid = new.notna() & old.notna()
+        return not np.allclose(new[valid], old[valid], rtol=1e-4, atol=1e-8)
 
-    def update_dividends(self, instrument: dict, force: bool = False) -> tuple[int, bool]:  # >> FUNZIONE: aggiorna i dividendi di un titolo usando _run, cioè solo se non sono freschi e senza mai sollevare errori; restituisce (righe salvate, errore); la chiama _income in refresh.py, quattro titoli alla volta, e update_instrument in questo file; nella dashboard i dati finiscono nella tabella dei dividendi delle pagine Equity e Fixed Income. HOW TO SAY IT: "update_dividends downloads and saves the dividends of one security through the common _run engine, so it respects the cache and never crashes."
-        symbol = self._provider_symbol(instrument)  # >> Il simbolo da usare con la fonte, per esempio "ENI.MI".
-        return self._run(  # >> Restituisce al chiamante il risultato di _run, con gli argomenti sulle righe seguenti.
-            instrument, "dividends", "get_dividends",  # >> Tipo di dato "dividends" per il registro degli aggiornamenti, e metodo richiesto alla fonte "get_dividends": se la fonte non lo offre _run salta senza errore.
-            lambda: self.provider.get_dividends(symbol),  # >> La funzione fetch: una lambda che scarica i dividendi del simbolo, solo quando _run la chiama.
-            lambda data: self.repo.upsert_dividends(instrument["id"], data, self._source),  # >> La funzione save: una lambda che salva i dividendi nella tabella dividend con repo.upsert_dividends e restituisce le righe scritte.
-            force)  # >> force passato così com'è; la parentesi chiude la chiamata a _run.
+    def update_dividends(self, instrument: dict, force: bool = False) -> tuple[int, bool]:
+        symbol = self._provider_symbol(instrument)
+        return self._run(
+            instrument, "dividends", "get_dividends",
+            lambda: self.provider.get_dividends(symbol),
+            lambda data: self.repo.upsert_dividends(instrument["id"], data, self._source),
+            force)
 
-    def update_fundamentals(self, instrument: dict, force: bool = False) -> tuple[int, bool]:  # >> FUNZIONE: aggiorna i dati fondamentali di un titolo (nome, valuta, capitalizzazione, P/E, EPS, P/B, rendimento del dividendo) usando _run; restituisce (righe salvate, errore); la chiama _income in refresh.py e update_instrument in questo file; nella dashboard i dati finiscono nella tabella dei fondamentali delle pagine Equity e Fixed Income. HOW TO SAY IT: "update_fundamentals downloads and saves the fundamental data of one security, like market cap and price to earnings, again through _run, so it uses the cache and handles errors."
-        symbol = self._provider_symbol(instrument)  # >> Il simbolo da usare con la fonte.
-        return self._run(  # >> Restituisce il risultato di _run, con gli argomenti sotto.
-            instrument, "fundamentals", "get_fundamentals",  # >> Tipo di dato "fundamentals" e metodo richiesto alla fonte "get_fundamentals".
-            lambda: self.provider.get_fundamentals(symbol),  # >> La funzione fetch: scarica il dizionario dei fondamentali del simbolo.
-            lambda data: self.repo.upsert_fundamentals(instrument["id"], data, self._source),  # >> La funzione save: salva i fondamentali nella tabella fundamental con repo.upsert_fundamentals.
-            force)  # >> force passato così com'è; la parentesi chiude la chiamata.
+    def update_fundamentals(self, instrument: dict, force: bool = False) -> tuple[int, bool]:
+        symbol = self._provider_symbol(instrument)
+        return self._run(
+            instrument, "fundamentals", "get_fundamentals",
+            lambda: self.provider.get_fundamentals(symbol),
+            lambda data: self.repo.upsert_fundamentals(instrument["id"], data, self._source),
+            force)
 
-    @staticmethod  # >> @staticmethod: il metodo sotto non usa self, è una semplice funzione dentro la classe.
-    def _has_income(instrument: dict) -> bool:  # >> FUNZIONE: dice se per un titolo ha senso chiedere dividendi e fondamentali: True per azioni ed ETF obbligazionari, False per valute, tassi, future e indici, che non li hanno, come dice la docstring; la chiamano update_instrument in questo file e _income in refresh.py; nella dashboard evita che nelle tabelle compaiano dati inesistenti, e risparmia centinaia di richieste inutili alla fonte. HOW TO SAY IT: "_has_income tells whether a security can have dividends and fundamentals. Only stocks and bond ETFs can; currencies, yields, futures and indices cannot, so we do not waste requests on them."
+    @staticmethod
+    def _has_income(instrument: dict) -> bool:
         """True if dividends and fundamentals exist: equities and bond ETFs.
 
         N/D for FX, rates (yields, "^" symbols), futures and market indices.
         """
-        kind = instrument.get("instrument_type")  # >> Legge il tipo del titolo, per esempio "stock", "etf" o "index"; .get dà None se la chiave manca.
-        if instrument.get("asset_class") == "fixed_income":  # >> Se il titolo appartiene al reddito fisso, ...
-            return kind == "etf" and not instrument["symbol"].startswith("^")  # >> ... il chiamante riceve True solo se è un ETF e il simbolo non inizia con "^": un ETF obbligazionario paga dividendi, mentre un rendimento come ^TNX è solo un tasso; i controlli sono in quest'ordine perché il reddito fisso contiene entrambi i casi.
-        return instrument.get("asset_class") == "equity" and kind != "index"  # >> Per tutte le altre classi il chiamante riceve True solo se è un titolo azionario e non un indice: un'azione o un ETF azionario hanno dividendi, l'S&P 500 no.
+        kind = instrument.get("instrument_type")
+        if instrument.get("asset_class") == "fixed_income":
+            return kind == "etf" and not instrument["symbol"].startswith("^")
+        return instrument.get("asset_class") == "equity" and kind != "index"
 
-    def update_instrument(self, instrument: dict, force: bool = False) -> dict:  # >> FUNZIONE: aggiorna tutto ciò che ha senso per un titolo: sempre i prezzi, e dividendi e fondamentali solo se _has_income è vero; restituisce un dizionario con le righe salvate per tipo e il numero di errori; la chiama update_all in questo file; nella dashboard non si vede direttamente, è logica interna. HOW TO SAY IT: "update_instrument updates everything that makes sense for one security: always the prices, and dividends and fundamentals only for stocks and bond ETFs. It returns how many rows were saved for each data type."
+    def update_instrument(self, instrument: dict, force: bool = False) -> dict:
         """Update everything that makes sense for the asset class."""
-        result = {"prices": 0, "dividends": 0, "fundamentals": 0, "errors": 0}  # >> Crea il dizionario dei risultati, con tutti i conteggi a zero.
-        steps = [("prices", self.update_prices)]  # >> Crea la lista dei passi da eseguire, come coppie (nome, metodo): si mette il metodo stesso, self.update_prices, senza parentesi, quindi senza chiamarlo; verrà chiamato più sotto nel ciclo.
-        if self._has_income(instrument):  # >> Se il titolo può avere dividendi e fondamentali, ...
-            steps += [("dividends", self.update_dividends),  # >> ... aggiunge alla lista (+= unisce due liste) il passo dei dividendi ...
-                      ("fundamentals", self.update_fundamentals)]  # >> ... e quello dei fondamentali.
-        for key, fn in steps:  # >> Ciclo sui passi: a ogni giro key è il nome, per esempio "dividends", e fn è il metodo da chiamare.
-            rows, error = fn(instrument, force=force)  # >> Chiama il metodo del passo con il titolo, passando force per nome, e spacchetta il risultato in righe ed errore.
-            result[key] = rows  # >> Salva nel risultato il numero di righe di quel tipo di dato.
-            result["errors"] += int(error)  # >> Aggiunge 1 agli errori se il passo è fallito (int(True) vale 1).
-        return result  # >> update_all riceve il dizionario {"prices", "dividends", "fundamentals", "errors"} e lo somma ai totali.
+        result = {"prices": 0, "dividends": 0, "fundamentals": 0, "errors": 0}
+        steps = [("prices", self.update_prices)]
+        if self._has_income(instrument):
+            steps += [("dividends", self.update_dividends),
+                      ("fundamentals", self.update_fundamentals)]
+        for key, fn in steps:
+            rows, error = fn(instrument, force=force)
+            result[key] = rows
+            result["errors"] += int(error)
+        return result
 
-    def update_all(self, asset_class: Optional[str] = None, exchange_code: Optional[str] = None,  # >> FUNZIONE: aggiorna in sequenza molti titoli, filtrati facoltativamente per classe o per mercato, e restituisce i totali; un errore su un titolo non ferma gli altri; la chiama manage.py con il comando update da riga di comando; nella dashboard non si vede direttamente, ma è il modo manuale di riempire il database. HOW TO SAY IT: "update_all updates many securities one after the other, optionally only one asset class or one market. It is used by the manage.py update command, and an error on one symbol never stops the others."
-                   force: bool = False,  # >> force, facoltativo, obbliga ad aggiornare anche i dati freschi.
-                   progress: Optional[Callable[[int, int, str], None]] = None) -> dict:  # >> progress è una funzione facoltativa chiamata dopo ogni titolo con il numero corrente, il totale e il simbolo, così manage.py può stampare l'avanzamento nel terminale; "-> dict" è il tipo del risultato.
+    def update_all(self, asset_class: Optional[str] = None, exchange_code: Optional[str] = None,
+                   force: bool = False,
+                   progress: Optional[Callable[[int, int, str], None]] = None) -> dict:
         """Update many instruments. Errors on one symbol never stop the others."""
         # benchmark indices are downloaded too (they are only hidden from market statistics)
-        instruments = self.repo.get_instruments(exchange_code, asset_class, include_indices=True)  # >> Legge dal database i titoli da aggiornare, filtrati per mercato e classe se indicati; include_indices=True include anche gli indici di riferimento, che, come dice il commento degli autori, vanno scaricati perché servono ai confronti anche se sono nascosti dalle statistiche di mercato.
-        total = {"instruments": len(instruments), "prices": 0, "dividends": 0,  # >> Crea il dizionario dei totali, con il numero di titoli e i contatori a zero; continua sulla riga seguente.
-                 "fundamentals": 0, "errors": 0}  # >> Gli ultimi due contatori, fondamentali ed errori, entrambi a zero.
-        for i, inst in enumerate(instruments, 1):  # >> Ciclo su tutti i titoli con un contatore che parte da 1, usato per l'avanzamento.
-            res = self.update_instrument(inst, force=force)  # >> Aggiorna tutto il necessario per questo titolo con update_instrument e salva il risultato in res.
-            for key in ("prices", "dividends", "fundamentals", "errors"):  # >> Ciclo sui quattro nomi dei contatori, scritti in una tupla.
-                total[key] += res[key]  # >> Somma il valore di questo titolo al totale corrispondente.
-            if progress:  # >> Se il chiamante ha passato una funzione di avanzamento, ...
-                progress(i, len(instruments), inst["symbol"])  # >> ... la chiama con il numero corrente, il totale e il simbolo, per esempio (12, 230, "ENI.MI").
-        return total  # >> manage.py riceve i totali, per esempio {"instruments": 230, "prices": 5400, ...}, e li stampa nel terminale.
+        instruments = self.repo.get_instruments(exchange_code, asset_class, include_indices=True)
+        total = {"instruments": len(instruments), "prices": 0, "dividends": 0,
+                 "fundamentals": 0, "errors": 0}
+        for i, inst in enumerate(instruments, 1):
+            res = self.update_instrument(inst, force=force)
+            for key in ("prices", "dividends", "fundamentals", "errors"):
+                total[key] += res[key]
+            if progress:
+                progress(i, len(instruments), inst["symbol"])
+        return total
 
     # -------------------------------------------- read API for analytics/UI
-    def _resolve(self, symbol: str, exchange_code: Optional[str]) -> Optional[dict]:  # >> FUNZIONE: trova un titolo nel database a partire dal simbolo e, facoltativo, dal codice del mercato, e restituisce il suo dizionario oppure None; il trattino basso iniziale dice che è interna alla classe; la chiamano get_prices, get_dividends e get_fundamentals in questo file; nella dashboard non si vede, è logica interna. HOW TO SAY IT: "_resolve looks up a security in the database by symbol and market, and returns its row or None. The read methods use it before asking for prices or dividends."
-        return self.repo.get_instrument(symbol, exchange_code)  # >> Il chiamante riceve il risultato di repo.get_instrument: il dizionario del titolo, con id, nome, classe e simboli, oppure None se non esiste; il codice del mercato serve a distinguere due titoli con lo stesso simbolo in mercati diversi.
+    def _resolve(self, symbol: str, exchange_code: Optional[str]) -> Optional[dict]:
+        return self.repo.get_instrument(symbol, exchange_code)
 
-    def get_prices(self, symbol: str, exchange_code: Optional[str] = None, start: Any = None,  # >> FUNZIONE: restituisce la tabella dei prezzi di un titolo letta dal database, facoltativamente tra start ed end; con auto_update=True prima prova ad aggiornarli, ma nessuna pagina lo usa: tutte leggono solo dal database; la chiamano home.py, _common.py, _price_view.py, _compare.py, equity.py, fixed_income.py e commodities.py; nella dashboard sono le linee dei grafici dei prezzi e le schede della home. HOW TO SAY IT: "get_prices is the main read method of the service. It finds the security and returns its prices from the database as a pandas DataFrame, which the pages turn into charts and statistics."
-                   end: Any = None, auto_update: bool = False) -> pd.DataFrame:  # >> end è la data finale facoltativa; auto_update=False di default, quindi la lettura non scarica mai nulla e la pagina resta veloce anche senza internet; "-> pd.DataFrame" dice che il risultato è una tabella pandas.
-        inst = self._resolve(symbol, exchange_code)  # >> Trova il titolo nel database.
-        if inst is None:  # >> Se il titolo non esiste, ...
-            return pd.DataFrame(columns=PRICE_COLUMNS)  # >> ... la pagina riceve un DataFrame vuoto ma con le colonne giuste (open, high, low, close, adj_close, volume), così il codice che lo usa non va in errore e può mostrare "nessun dato".
-        if auto_update:  # >> Se il chiamante ha chiesto l'aggiornamento automatico, ...
-            self.update_prices(inst)  # no-op if fresh or no provider; never raises  # >> ... aggiorna i prezzi prima di leggerli; come dice il commento degli autori non fa niente se sono freschi o se non c'è una fonte, e non solleva mai errori perché passa per _run.
-        return self.repo.get_prices(inst["id"], start, end)  # >> La pagina riceve dal database la tabella dei prezzi del titolo, con le date come indice, tra start ed end se indicati; da qui nascono grafici, rendimenti e statistiche.
+    def get_prices(self, symbol: str, exchange_code: Optional[str] = None, start: Any = None,
+                   end: Any = None, auto_update: bool = False) -> pd.DataFrame:
+        inst = self._resolve(symbol, exchange_code)
+        if inst is None:
+            return pd.DataFrame(columns=PRICE_COLUMNS)
+        if auto_update:
+            self.update_prices(inst)  # no-op if fresh or no provider; never raises
+        return self.repo.get_prices(inst["id"], start, end)
 
-    def get_market_prices(self, exchange_code: str, start: Any = None, end: Any = None,  # >> FUNZIONE: restituisce una tabella "larga" con una colonna per ogni titolo di un mercato e una riga per ogni data, per esempio le chiusure di tutte le azioni di Borsa Italiana, esclusi gli indici di riferimento; come dice la docstring legge solo dal database; la chiamano equity.py e _price_view.py; nella dashboard serve per la vista "Whole market", cioè le statistiche di tutti i titoli del mercato insieme, e per sapere da quale a quale data ci sono prezzi, così il selettore delle date propone il periodo giusto. HOW TO SAY IT: "get_market_prices returns a wide table with one column per security of a market and one row per date. It only reads from the database, and the market pages use it for market-wide statistics."
-                          field: str = "close") -> pd.DataFrame:  # >> field sceglie quale colonna dei prezzi leggere, "close" di default; equity.py chiede anche "adj_close", la chiusura rettificata per dividendi e frazionamenti, che dà rendimenti più corretti; il risultato è un DataFrame.
+    def get_market_prices(self, exchange_code: str, start: Any = None, end: Any = None,
+                          field: str = "close") -> pd.DataFrame:
         """Wide DataFrame (date x symbol) of all the securities of a market,
         benchmark indices excluded.
 
         Read-only: served from the database, the provider is never called here
         (run `manage.py update` to refresh the data).
         """
-        return self.repo.get_market_prices(exchange_code, start, end, field)  # >> La pagina riceve la tabella larga costruita da repo.get_market_prices con il codice del mercato, le date e il campo richiesto: il servizio qui si limita a passare la richiesta al database.
+        return self.repo.get_market_prices(exchange_code, start, end, field)
 
-    def get_dividends(self, symbol: str, exchange_code: Optional[str] = None,  # >> FUNZIONE: restituisce la tabella dei dividendi di un titolo letta dal database; come get_prices, con auto_update=True potrebbe prima aggiornarli; la chiamano equity.py e fixed_income.py; nella dashboard è la tabella dei dividendi della pagina del titolo. HOW TO SAY IT: "get_dividends returns the dividends of a security from the database, as a pandas DataFrame with the amount paid on each date."
-                      auto_update: bool = False) -> pd.DataFrame:  # >> auto_update, facoltativo e False di default: la pagina legge solo dal database.
-        inst = self._resolve(symbol, exchange_code)  # >> Trova il titolo nel database.
-        if inst is None:  # >> Se il titolo non esiste, ...
-            return pd.DataFrame(columns=["amount"])  # >> ... la pagina riceve un DataFrame vuoto con la sola colonna "amount", così la tabella dei dividendi può mostrarsi vuota senza errori.
-        if auto_update:  # >> Se è stato chiesto l'aggiornamento automatico, ...
-            self.update_dividends(inst)  # >> ... aggiorna prima i dividendi, sempre in modo sicuro tramite _run.
-        return self.repo.get_dividends(inst["id"])  # >> La pagina riceve dal database i dividendi del titolo, con la data e l'importo pagato.
+    def get_dividends(self, symbol: str, exchange_code: Optional[str] = None,
+                      auto_update: bool = False) -> pd.DataFrame:
+        inst = self._resolve(symbol, exchange_code)
+        if inst is None:
+            return pd.DataFrame(columns=["amount"])
+        if auto_update:
+            self.update_dividends(inst)
+        return self.repo.get_dividends(inst["id"])
 
-    def get_fundamentals(self, symbol: str, exchange_code: Optional[str] = None,  # >> FUNZIONE: restituisce i dati fondamentali di un titolo come dizionario, oppure None se non ci sono, nel qual caso la pagina mostra "N/D" come dice la docstring; la chiamano equity.py e fixed_income.py; nella dashboard è la tabella dei fondamentali (capitalizzazione, P/E, EPS, P/B, rendimento del dividendo). HOW TO SAY IT: "get_fundamentals returns the fundamental data of a security from the database as a dictionary, or None when they are not available, so the page can show N/D."
-                         auto_update: bool = False) -> Optional[dict]:  # >> auto_update, facoltativo; "-> Optional[dict]" dice che il risultato è un dizionario oppure None.
+    def get_fundamentals(self, symbol: str, exchange_code: Optional[str] = None,
+                         auto_update: bool = False) -> Optional[dict]:
         """Returns None when not available (the UI should show 'N/D')."""
-        inst = self._resolve(symbol, exchange_code)  # >> Trova il titolo nel database.
-        if inst is None:  # >> Se il titolo non esiste, ...
-            return None  # >> ... la pagina riceve None e mostra "N/D" al posto dei valori.
-        if auto_update:  # >> Se è stato chiesto l'aggiornamento automatico, ...
-            self.update_fundamentals(inst)  # >> ... aggiorna prima i fondamentali tramite _run.
-        return self.repo.get_fundamentals(inst["id"])  # >> La pagina riceve dal database il dizionario dei fondamentali del titolo, oppure None se non sono mai stati scaricati.
+        inst = self._resolve(symbol, exchange_code)
+        if inst is None:
+            return None
+        if auto_update:
+            self.update_fundamentals(inst)
+        return self.repo.get_fundamentals(inst["id"])
