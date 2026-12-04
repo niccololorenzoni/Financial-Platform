@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block fields %}
+<h2>Sign in</h2>
+<p class="hint">Step 1 of 2: username and password.</p>
+<label class="field-label" for="username">Username</label>
+<input class="auth-input" id="username" name="username" autocomplete="username" required autofocus>
+<label class="field-label" for="password">Password</label>
+<input class="auth-input" id="password" name="password" type="password"
+       autocomplete="current-password" required>
+{% endblock %}
+{% block button %}Continue{% endblock %}

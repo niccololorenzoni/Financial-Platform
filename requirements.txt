@@ -1,0 +1,28 @@
+# Python libraries needed by the project.
+# Install everything with:  py -m pip install -r requirements.txt
+# Versions are pinned on the PC that builds the .exe (pip freeze), before the delivery.
+
+# Data processing and analytics
+pandas
+numpy
+scipy
+
+# Data acquisition (Yahoo Finance; it installs "requests" by itself)
+yfinance
+
+# Web dashboard and charts (Dash installs Flask, used by the login pages)
+dash
+plotly
+
+# Desktop application and packaging
+PySide6
+pyinstaller
+
+# Authentication and settings
+bcrypt          # password hashing
+pyotp           # one-time codes (TOTP)
+segno           # QR code of the OTP secret
+python-dotenv   # reads the .env file
+
+# Tests (development only)
+pytest

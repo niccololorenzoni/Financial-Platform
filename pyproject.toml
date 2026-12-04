@@ -1,0 +1,37 @@
+# Configuration of the project (standard file of Python projects, PEP 621).
+# It describes WHAT the project is and WHICH libraries it needs.
+# The application is not published on PyPI: it is delivered as a web app (cloud)
+# and as a standalone executable built with PyInstaller (app.spec).
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "farsight"
+version = "1.0.0"
+description = "FARSIGHT - multi-market financial data platform (web dashboard and desktop app)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "yfinance",
+    "dash",
+    "plotly",
+    "bcrypt",
+    "pyotp",
+    "segno",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+desktop = ["PySide6", "pyinstaller"]     # python -m pip install -e ".[desktop]"
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

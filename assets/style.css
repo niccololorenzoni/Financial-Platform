@@ -1,0 +1,568 @@
+/* =====================================================================
+   FARSIGHT - stylesheet
+   Light pages; the top bar and the home tiles keep the dark palette of the logo.
+   Colors, fonts and radii are defined once here: change them in :root
+   (light) and in DARK PALETTE (top bar, tiles).
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"); /* >> @import carica un altro foglio di stile prima di questo: qui il CSS di Google Fonts che scarica il carattere Poppins nei pesi 400 (normale), 500, 600 e 700 (grassetto); display=swap mostra subito il testo con un carattere di riserva e lo sostituisce appena Poppins è arrivato, così la pagina non resta bianca; senza internet si usano i caratteri di riserva elencati in --font. Questo file è servito da Dash perché sta nella cartella assets, e lo caricano anche le pagine di login (auth/templates/base.html). */
+
+:root { /* >> REGOLA: :root è la radice del documento, cioè tutto l'HTML; qui si definiscono le "variabili CSS" (custom properties), nomi che iniziano con due trattini e contengono un valore, per esempio --accent: #0f766e, che poi si usa ovunque con var(--accent). Così colori, caratteri e raggi degli angoli sono scritti una volta sola, come dice il commento degli autori in cima: per cambiare il verde di tutta la dashboard basta cambiare una riga. Non corrisponde a nessun className di Python: vale per tutte le pagine. */
+    --bar: #0b1f33;              /* top bar (navy of the logo) */ /* >> --bar è il blu scuro della barra in alto, lo stesso blu navy del logo, come dice il commento degli autori; i colori sono scritti in esadecimale #rrggbb, dove ogni coppia è la quantità di rosso, verde e blu. */
+    --paper: #ffffff;            /* page background */ /* >> --paper è il bianco dello sfondo delle pagine. */
+    --card: #ffffff;             /* panels */ /* >> --card è il colore dei pannelli, i riquadri che contengono le pagine dei mercati (className="panel"). */
+    --card-soft: #f1f4f6;        /* controls bar */ /* >> --card-soft è il grigio chiarissimo della barra dei controlli (i menu sopra i grafici). */
+    --line: #d8dee3;             /* borders */ /* >> --line è il grigio dei bordi e delle linee di separazione. */
+    --ink: #13222c;              /* titles */ /* >> --ink è il colore quasi nero dei titoli. */
+    --ink-soft: #2c3e4a;         /* strong separators, table labels */ /* >> --ink-soft è il colore dei separatori forti e delle etichette delle tabelle. */
+    --text: #1d2a33; /* >> --text è il colore del testo normale delle pagine. */
+    --muted: #64737f;            /* 4.8:1 on white */ /* >> --muted è il grigio del testo secondario (suggerimenti, etichette); il commento degli autori indica il contrasto 4.8:1 sul bianco, sopra il minimo di 4.5:1 richiesto per la leggibilità (accessibilità). */
+    --accent: #0f766e;           /* dark teal: links, selected items (5.5:1 on white) */ /* >> --accent è il verde petrolio scuro della dashboard, usato per i link e gli elementi selezionati, come il pulsante di periodo attivo; contrasto 5.5:1 sul bianco. */
+    --accent-strong: #0b5f58;    /* hover of selected items */ /* >> --accent-strong è un verde più scuro, usato quando il mouse passa sopra un elemento selezionato. */
+    --on-accent: #ffffff;        /* text on the accent */ /* >> --on-accent è il colore del testo scritto sopra il verde, il bianco. */
+    --accent-soft: #e3f1ef; /* >> --accent-soft è un verde chiarissimo, per gli sfondi leggeri degli elementi evidenziati. */
+    --positive: #17803d; /* >> --positive è il verde dei guadagni (rendimenti positivi), usato dalla classe "positive". */
+    --negative: #c0392b; /* >> --negative è il rosso delle perdite, usato dalla classe "negative". */
+    --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif; /* >> --font è l'elenco dei caratteri: Poppins, e se non c'è Segoe UI (Windows), poi il carattere di sistema (system-ui, -apple-system su Mac) e infine un qualsiasi sans-serif; il browser usa il primo disponibile. */
+    --radius: 12px; /* >> --radius = 12px è il raggio degli angoli arrotondati grandi (pannelli, schede); px sono pixel, un'unità fissa: 12px è sempre la stessa misura qualunque sia la grandezza del testo. */
+    --radius-small: 8px; /* >> --radius-small = 8px, il raggio degli angoli arrotondati piccoli (pulsanti, menu). */
+}
+
+/* ---------- DARK PALETTE: top bar (with its drop-down) and home tiles ----------
+   The same variable names, re-declared: everything inside these blocks turns dark. */
+.topbar, .tile { /* >> REGOLA: un "selettore di classe" inizia con un punto e colpisce gli elementi che hanno quella classe, cioè quel className in Dash: .topbar è la barra in alto (className="topbar", messa da ui/app.py) e .tile sono le schede della home (className="tile ...", messa da ui/home.py); la virgola applica la stessa regola a entrambi. Come spiega il commento degli autori, qui le STESSE variabili di :root vengono ridefinite con colori scuri: le variabili si ereditano dai genitori ai figli, quindi tutto quello che sta dentro la barra in alto e dentro le schede della home diventa automaticamente scuro, senza scrivere regole diverse. */
+    --card: #12304a; /* >> Dentro questi blocchi i pannelli diventano blu scuro, per esempio il menu a tendina Market. */
+    --card-soft: #0f2a44; /* >> La barra dei controlli diventa un blu ancora più scuro. */
+    --line: #1e3a56; /* >> I bordi diventano blu scuro. */
+    --ink: #ffffff; /* >> I titoli diventano bianchi. */
+    --text: #cbd5e1; /* >> Il testo diventa grigio chiaro. */
+    --muted: #94a3b8; /* >> Il testo secondario diventa grigio-azzurro. */
+    --accent: #5eead4; /* >> Il verde diventa un verde acqua chiaro, leggibile sul fondo scuro. */
+    --accent-strong: #99f6e4; /* >> Il verde al passaggio del mouse diventa ancora più chiaro. */
+    --on-accent: #0b1f33; /* >> Il testo sopra il verde diventa blu scuro, perché il verde ora è chiaro. */
+    --positive: #4ade80; /* >> Il verde dei guadagni diventa più chiaro, per le frecce e le variazioni delle schede. */
+    --negative: #f87171; /* >> Anche il rosso delle perdite diventa più chiaro, sul fondo scuro. */
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; } /* >> REGOLA: * è il "selettore universale", colpisce tutti gli elementi di tutte le pagine; box-sizing: border-box fa sì che la larghezza di un elemento comprenda anche bordo e spaziatura interna: un riquadro largo 200px con padding 10px resta largo 200px, invece di diventare 220px, e così i calcoli delle colonne sono più semplici. */
+
+body { /* >> REGOLA: un "selettore di elemento" (senza punto) colpisce tutti i tag di quel tipo: body è il corpo di tutta la pagina, di ogni pagina della dashboard e del login; nessun file Python gli dà un className, lo crea il browser. */
+    margin: 0; /* >> margin: 0 toglie il margine bianco di 8px che i browser mettono di default intorno alla pagina, così la barra in alto tocca i bordi della finestra. */
+    background: var(--paper); /* >> Lo sfondo della pagina: var(--paper) legge il valore della variabile --paper, cioè il bianco. */
+    color: var(--text); /* >> Il colore del testo, var(--text). */
+    font-family: var(--font); /* >> Il carattere di tutta la pagina, cioè Poppins con le sue riserve; gli elementi interni lo ereditano. */
+    font-size: 15px; /* >> La dimensione del testo di base: 15 pixel. */
+    line-height: 1.5; /* >> L'interlinea: 1.5 volte la dimensione del carattere, per un testo più arioso. */
+    font-variant-numeric: tabular-nums;     /* digits all have the same width */ /* >> tabular-nums fa sì che, come dice il commento degli autori, tutte le cifre abbiano la stessa larghezza: nelle tabelle dei numeri le colonne restano allineate (un 1 occupa lo stesso spazio di un 8). */
+}
+
+main { display: block; } /* >> REGOLA: il tag <main>, il contenitore principale creato da html.Main in ui/app.py; display: block lo fa comportare come un normale blocco, perché alcuni browser vecchi non conoscono questo tag. */
+
+h1, h2, h3 { font-family: var(--font); color: var(--ink); margin: 0; } /* >> REGOLA: i titoli h1, h2, h3 di tutte le pagine (html.H1, html.H2, html.H3 in app.py, home.py e nelle pagine dei mercati): stesso carattere, colore --ink e nessun margine di default, così la spaziatura è decisa solo da questo file. */
+h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; } /* >> REGOLA: i titoli h2, per esempio il nome del mercato in cima a una pagina o "Markets" nella home: 1.6rem è 1,6 volte la dimensione del testo della radice (rem = "root em"; con la radice a 16px di default del browser fa circa 25,6px), quindi cresce se l'utente ingrandisce il testo; grassetto 600 e lettere un po' più strette (letter-spacing negativo). */
+h3 { /* >> REGOLA: i titoli h3, i sottotitoli delle sezioni come "Market overview", "Risk", "Seasonality" nelle pagine dei mercati. */
+    font-size: 1.05rem; /* >> Dimensione 1.05rem, poco più grande del testo. */
+    font-weight: 600; /* >> Semi-grassetto 600. */
+    margin: 34px 0 10px 0; /* >> Margine: 34px sopra, 0 a destra, 10px sotto e 0 a sinistra (l'ordine è sempre alto, destra, basso, sinistra, in senso orario). */
+    padding-top: 18px; /* >> Una spaziatura interna di 18px sopra il testo, tra la linea e il titolo. */
+    border-top: 1px solid var(--line); /* >> Una linea sottile grigia sopra ogni sottotitolo: è il separatore che divide le sezioni delle pagine. */
+}
+
+a { color: var(--accent); } /* >> REGOLA: i link (tag <a>, come quelli creati da dcc.Link) sono verdi, il colore --accent. */
+
+:focus-visible { /* >> REGOLA: :focus-visible è una "pseudo-classe", uno stato dell'elemento invece di una classe scritta nel codice: vale per qualsiasi elemento che ha il focus da tastiera, per esempio quando si naviga con il tasto Tab; serve all'accessibilità, per vedere dove ci si trova senza mouse. */
+    outline: 2px solid var(--accent); /* >> Un contorno verde di 2px attorno all'elemento attivo. */
+    outline-offset: 2px; /* >> Il contorno è staccato di 2px dall'elemento, così non copre il suo bordo. */
+}
+
+/* ---------- top bar: logo on the left, menu in the centre ---------- */
+.topbar { /* >> REGOLA: .topbar è la barra in alto con logo e menu, il className="topbar" dell'html.Header in ui/app.py. */
+    position: relative;          /* the Market drop-down opens across the whole bar */ /* >> position: relative fa della barra il punto di riferimento per gli elementi posizionati al suo interno: come dice il commento degli autori, il menu a tendina Market si apre largo come tutta la barra. */
+    z-index: 1000; /* >> z-index: 1000 mette la barra, e il suo menu a tendina, sopra tutti gli altri elementi della pagina, come i grafici, che altrimenti potrebbero coprire il menu aperto. */
+    background: var(--bar); /* >> Lo sfondo è il blu navy --bar. */
+    color: white; /* >> Il testo è bianco. */
+    border-bottom: 1px solid var(--line); /* >> Una linea sottile in fondo alla barra, con il colore --line della palette scura. */
+}
+
+.topbar-inner { /* >> REGOLA: .topbar-inner è il contenitore interno della barra in alto, il className="topbar-inner" del Div in ui/app.py che contiene logo, menu e spazio vuoto. */
+    max-width: 1240px; /* >> Larghezza massima 1240px: su schermi molto larghi il contenuto non si allarga all'infinito. */
+    margin: 0 auto; /* >> margin: 0 auto centra il contenitore: 0 sopra e sotto, e "auto" a destra e sinistra divide lo spazio rimasto in parti uguali. */
+    padding: 0 28px; /* >> Spaziatura interna di 28px a destra e a sinistra. */
+    display: grid; /* >> display: grid trasforma il contenitore in una "griglia" CSS: i figli vengono disposti in colonne definite dalla riga seguente, un sistema più preciso di flexbox quando servono colonne fisse. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);   /* menu exactly centred */ /* >> Tre colonne: la prima e la terza minmax(0, 1fr), cioè uguali e flessibili (1fr = una parte dello spazio libero), quella centrale "auto", larga quanto il menu; così, come dice il commento degli autori, il menu è esattamente al centro, perché logo e spazio vuoto occupano lo stesso spazio ai lati. */
+    align-items: center; /* >> align-items: center centra verticalmente il logo e il menu nella barra. */
+    gap: 4px 32px; /* >> gap è lo spazio tra righe (4px) e tra colonne (32px) della griglia. */
+}
+
+.logo-link { display: inline-block; } /* >> REGOLA: .logo-link è il link del logo, il className="logo-link" del dcc.Link in ui/app.py; inline-block lo fa stare in linea ma con dimensioni vere, così tutta l'area del logo è cliccabile. */
+
+.header { /* >> REGOLA: .header è il blocco del logo a sinistra nella barra, il className="header" del Div in ui/app.py. */
+    display: flex; /* >> display: flex lo trasforma in un contenitore "flexbox": i figli vengono messi in fila orizzontale e si possono allineare e distanziare facilmente; per esempio un'icona e un testo stanno uno accanto all'altro. */
+    align-items: center; /* >> Centra verticalmente gli elementi in fila. */
+    gap: 14px; /* >> Spazio di 14px tra un elemento e l'altro. */
+    padding: 14px 0; /* >> Spazio di 14px sopra e sotto il logo, che dà l'altezza alla barra. */
+}
+
+.header img { /* >> REGOLA: un "selettore discendente" è fatto da due selettori separati da uno spazio e colpisce gli elementi del secondo tipo che stanno DENTRO il primo: .header img è l'immagine del logo dentro il blocco .header di ui/app.py, e nessun'altra immagine della pagina. */
+    display: block;   /* the FARSIGHT logo sits directly on the dark top bar */ /* >> display: block toglie lo spazio vuoto che il browser lascia sotto le immagini in linea; come dice il commento degli autori, il logo FARSIGHT sta direttamente sulla barra scura. */
+}
+
+.header h1 { /* >> REGOLA: il titolo h1 dentro il blocco del logo (.header h1, selettore discendente): è l'html.H1 che contiene l'immagine del logo in ui/app.py; queste regole valgono anche per un eventuale testo al posto del logo. */
+    color: white; /* >> Testo bianco, sulla barra scura. */
+    font-size: 1.2rem; /* >> Dimensione 1.2rem, più piccola dei titoli h2 della pagina. */
+    font-weight: 600; /* >> Semi-grassetto. */
+    letter-spacing: 0.01em; /* >> Lettere leggermente più distanziate. */
+    margin: 0; /* >> Nessun margine, così il logo è centrato verticalmente nella barra. */
+}
+
+/* ---------- navigation: Market (big drop-down, pure CSS), Portfolio, News ---------- */
+.navbar { /* >> REGOLA: .navbar è il menu al centro della barra in alto (Market, Portfolio, News), il className="navbar" dell'html.Nav creato da navbar() in ui/home.py. */
+    display: flex; /* >> display: flex mette le tre voci del menu in fila orizzontale. */
+    flex-wrap: wrap; /* >> flex-wrap: wrap permette alle voci di andare a capo se la finestra è troppo stretta, invece di uscire dallo schermo. */
+    justify-content: center; /* >> justify-content: center centra le voci in orizzontale. */
+    align-items: stretch; /* >> align-items: stretch fa sì che tutte le voci siano alte quanto la barra, così la linea verde sotto la voce attiva è alla stessa altezza per tutte. */
+    gap: 0 28px; /* >> Spazio di 28px tra le voci (0 tra le righe se vanno a capo). */
+}
+
+.nav-link, .nav-title { /* >> REGOLA: le voci del menu: .nav-link sono i link Portfolio e News (className="nav-link" in ui/home.py) e .nav-title è il pulsante "Market" (className="nav-title" in ui/home.py); stesso aspetto per tutti e tre. */
+    display: block; /* >> display: block le fa occupare tutta la loro area, così tutta l'altezza è cliccabile. */
+    padding: 20px 6px; /* >> Spaziatura interna di 20px sopra e sotto e 6px ai lati: è questa che dà l'altezza alla barra. */
+    background: none; /* >> Nessuno sfondo: il pulsante Market sembrerebbe altrimenti un pulsante grigio del browser. */
+    border: none; /* >> Nessun bordo del pulsante. */
+    border-bottom: 3px solid transparent; /* >> Una linea in fondo di 3px trasparente, invisibile: quando il mouse passa sopra diventa verde (riga 150), e averla già trasparente evita che il testo si sposti quando compare. */
+    color: white; /* >> Testo bianco. */
+    font-family: var(--font); /* >> Lo stesso carattere della pagina: i pulsanti non lo ereditano da soli. */
+    font-weight: 600; /* >> Semi-grassetto. */
+    font-size: 1.05rem; /* >> Dimensione 1.05rem. */
+    letter-spacing: 0.04em; /* >> Lettere un po' distanziate. */
+    text-decoration: none; /* >> Toglie la sottolineatura dei link. */
+    cursor: pointer; /* >> Il cursore a forma di mano, per far capire che si può cliccare. */
+    transition: color 0.15s, border-color 0.15s; /* >> transition anima il cambio di colore del testo e della linea in 0,15 secondi, invece di farlo di colpo. */
+}
+
+.nav-caret { font-size: 0.8em; } /* >> REGOLA: .nav-caret è la piccola freccia ▾ accanto a "Market" (className="nav-caret" dell'html.Span in ui/home.py); 0.8em la rende grande l'80% del testo che la contiene (em è relativo al genitore, rem alla radice). */
+
+.nav-group { position: static; }        /* the drop-down is placed on the whole top bar */ /* >> REGOLA: .nav-group è il gruppo del menu Market (className="nav-group" in ui/home.py); position: static, come dice il commento degli autori, fa sì che il menu a tendina si posizioni rispetto a tutta la barra in alto (.topbar, position: relative) e non rispetto al solo pulsante, così si apre largo come la barra. */
+
+.nav-group:hover .nav-title, /* >> REGOLA: :hover è la pseudo-classe "il mouse è sopra": .nav-group:hover .nav-title vuol dire il pulsante Market quando il mouse è sopra il suo gruppo (pulsante o menu aperto); questa riga è la prima di tre selettori separati da virgole che condividono la stessa regola; classi da ui/home.py. */
+.nav-group:focus-within .nav-title, /* >> Il secondo selettore: :focus-within vale quando il focus della tastiera è su un elemento DENTRO il gruppo, così il menu funziona anche con il tasto Tab. */
+.nav-link:hover { /* >> Il terzo selettore: i link Portfolio e News quando il mouse è sopra. */
+    border-bottom-color: var(--accent); /* >> In tutti questi casi la linea in fondo diventa verde (--accent della palette scura, verde acqua): è la sottolineatura della voce attiva del menu. */
+}
+
+.nav-mega { /* >> REGOLA: .nav-mega è il grande pannello a tendina del menu Market, con tutti i mercati divisi per classe (className="nav-mega" in ui/home.py). */
+    display: none; /* >> display: none lo nasconde: si apre solo con la regola di riga 166, cioè con il mouse sopra; è un menu "solo CSS", senza nessun callback di Dash. */
+    position: absolute; /* >> position: absolute lo toglie dal normale flusso della pagina e lo posiziona rispetto al primo antenato posizionato, la barra .topbar: così si sovrappone alla pagina invece di spingerla in basso. */
+    left: 0; /* >> Bordo sinistro attaccato al bordo sinistro della barra, ... */
+    right: 0; /* >> ... e bordo destro a quello destro: il pannello è largo quanto tutta la barra. */
+    top: 100%; /* >> top: 100% lo mette subito sotto la barra. */
+    background: var(--card-soft); /* >> Sfondo blu scuro, la --card-soft della palette scura. */
+    border-top: 1px solid var(--line); /* >> Una linea sottile sopra, ... */
+    border-bottom: 1px solid var(--line); /* >> ... e una sotto. */
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35); /* >> box-shadow disegna un'ombra sotto il pannello (spostata di 16px in basso, sfocata di 32px, nera al 35% di opacità con rgba, dove a è la trasparenza), così il menu sembra sollevato sopra la pagina. */
+}
+
+.nav-group:hover .nav-mega, /* >> REGOLA: il pannello a tendina quando il mouse è sopra il gruppo Market (o il suo pulsante ha il focus), con i selettori di questa riga e della seguente; classi da ui/home.py. */
+.nav-group:focus-within .nav-mega { display: block; } /* >> Il secondo selettore, con il focus da tastiera; display: block mostra il pannello: è questa riga che "apre" il menu Market. */
+
+.nav-mega-inner { /* >> REGOLA: .nav-mega-inner è il contenitore interno del pannello a tendina (className="nav-mega-inner" in ui/home.py), che dispone le colonne dei mercati. */
+    max-width: 1240px; /* >> Larghezza massima 1240px, come il contenuto della pagina. */
+    margin: 0 auto; /* >> Centrato. */
+    padding: 22px 28px 26px 28px; /* >> Spaziatura interna: 22px sopra, 28px ai lati, 26px sotto. */
+    display: grid; /* >> Una griglia, per le colonne delle classi di attività. */
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); /* >> repeat(auto-fit, minmax(190px, 1fr)) crea tante colonne quante ne stanno, ognuna larga almeno 190px e che si dividono lo spazio in parti uguali: su uno schermo largo le 5 classi stanno in fila, su uno stretto vanno a capo da sole, senza bisogno di media query. */
+    gap: 24px; /* >> Spazio di 24px tra le colonne. */
+}
+
+.mega-title { color: white; font-weight: 600; font-size: 1rem; margin-bottom: 4px; } /* >> REGOLA: .mega-title è il titolo di ogni colonna del menu Market, per esempio "Equity" (className="mega-title" in ui/home.py): bianco, semi-grassetto, 1rem e 4px di spazio sotto. */
+
+.nav-item { /* >> REGOLA: .nav-item sono i link dei mercati dentro il menu Market, per esempio "Borsa Italiana" (la classe "nav-item" è passata da navbar() a regional_items() e market_link() in ui/home.py). */
+    display: block; /* >> Uno per riga. */
+    padding: 4px 0; /* >> 4px di spazio sopra e sotto. */
+    color: var(--text); /* >> Colore del testo grigio chiaro della palette scura. */
+    text-decoration: none; /* >> Senza sottolineatura. */
+    font-size: 0.92rem; /* >> Un po' più piccoli del testo normale. */
+}
+
+.nav-item:hover { color: white; text-decoration: underline; } /* >> REGOLA: un link di mercato con il mouse sopra: diventa bianco e sottolineato, per far capire che si può cliccare. */
+
+.nav-region { /* >> REGOLA: .nav-region sono i piccoli titoli delle regioni dentro le colonne del menu, per esempio "USA", "Europe" (className="nav-region" in ui/home.py, funzione regional_items). */
+    padding: 10px 0 2px 0; /* >> Spazio di 10px sopra, per staccare una regione dalla precedente, e 2px sotto. */
+    font-size: 0.72rem; /* >> Testo piccolo, 0.72rem. */
+    font-weight: 600; /* >> Semi-grassetto. */
+    letter-spacing: 0.1em; /* >> Lettere molto distanziate. */
+    text-transform: uppercase; /* >> text-transform: uppercase scrive tutto in maiuscolo senza cambiare il testo nel codice: "Europe" appare come "EUROPE". */
+    color: var(--accent); /* >> Colore verde acqua. */
+}
+
+/* ---------- page container ---------- */
+.content { /* >> REGOLA: .content è il blocco centrale delle pagine, il Div con id "page" e className="content" in ui/app.py, dove show_page mette la home o la pagina di un mercato (lo usa anche base.html delle pagine di login). */
+    max-width: 1240px; /* >> Larghezza massima 1240px, allineata alla barra in alto. */
+    margin: 0 auto; /* >> Centrato. */
+    padding: 22px 28px 40px 28px; /* >> Spaziatura: 22px sopra, 28px ai lati, 40px sotto. */
+}
+
+.panel { /* >> REGOLA: .panel è il riquadro bianco con bordo e angoli arrotondati che contiene le pagine dei mercati (className="panel" in equity.py, commodities.py, fixed_income.py, generic.py, _common.py, app.py per gli errori, e base.html per il login). */
+    background: var(--card); /* >> Sfondo bianco, var(--card). */
+    border: 1px solid var(--line); /* >> Un bordo grigio di 1px. */
+    border-radius: var(--radius); /* >> border-radius arrotonda gli angoli: con 12px ogni angolo è un quarto di cerchio di raggio 12 pixel; 50% renderebbe un quadrato un cerchio. */
+    padding: 26px 30px 30px 30px; /* >> Spaziatura interna: 26px sopra, 30px ai lati e sotto. */
+}
+
+.hint { /* >> REGOLA: .hint sono i paragrafi di spiegazione grigi sotto i titoli (className="hint" in tutte le pagine dei mercati, home.py, _common.py, _compare.py, _price_view.py e nei template del login). */
+    color: var(--muted); /* >> Colore grigio --muted, meno evidente del testo normale. */
+    margin: 6px 0 0 0; /* >> 6px di spazio sopra. */
+    max-width: 70ch; /* >> Larghezza massima 70ch, cioè circa 70 caratteri ("ch" è la larghezza della cifra 0): oltre questa lunghezza le righe di testo diventano faticose da leggere. */
+}
+
+.breadcrumb { /* >> REGOLA: .breadcrumb è la riga "Markets › Equity › Borsa Italiana" in cima alle pagine dei mercati (className="breadcrumb" in ui/app.py, funzione show_page). */
+    color: var(--muted); /* >> Colore grigio. */
+    font-size: 0.9rem; /* >> Testo un po' più piccolo, 0.9rem. */
+    margin: 0 0 14px 2px; /* >> 14px di spazio sotto, prima del titolo, e 2px a sinistra. */
+}
+
+.breadcrumb a { text-decoration: none; } /* >> REGOLA: il link "Markets" dentro il breadcrumb (selettore discendente .breadcrumb a): senza sottolineatura. */
+.breadcrumb a:hover { text-decoration: underline; } /* >> REGOLA: lo stesso link con il mouse sopra (.breadcrumb a:hover): viene sottolineato, per far capire che è cliccabile. */
+.breadcrumb b { color: var(--ink); font-weight: 600; } /* >> REGOLA: il nome del mercato in grassetto alla fine del breadcrumb, l'html.B di ui/app.py: colore dei titoli e semi-grassetto. */
+
+.disclaimer { /* >> REGOLA: .disclaimer è l'avviso legale in fondo a ogni pagina, "Data: external providers. For educational purposes only, not investment advice." (className="disclaimer" dell'html.P in ui/app.py). */
+    max-width: 1240px; /* >> Larghezza massima 1240px, allineato al contenuto. */
+    margin: 0 auto; /* >> Centrato. */
+    padding: 0 28px 30px 28px; /* >> Spaziatura: 28px ai lati e 30px sotto. */
+    font-size: 0.8rem; /* >> Testo piccolo, 0.8rem. */
+    color: var(--muted); /* >> Colore grigio. */
+}
+
+/* ---------- home: markets overview ---------- */
+.home-head { /* >> REGOLA: .home-head è l'intestazione della home con il titolo "Markets", la spiegazione, "Last close" a sinistra e i pulsanti di periodo a destra (className="home-head" in ui/home.py, funzione home_page). */
+    display: flex; /* >> Contenitore flexbox: testi e pulsanti in fila. */
+    justify-content: space-between; /* >> justify-content: space-between spinge il primo elemento a sinistra e l'ultimo a destra, con lo spazio in mezzo: i testi a sinistra e i pulsanti di periodo a destra. */
+    align-items: flex-end; /* >> align-items: flex-end allinea gli elementi in basso, così i pulsanti stanno alla stessa altezza dell'ultima riga di testo. */
+    flex-wrap: wrap; /* >> Se lo schermo è stretto, i pulsanti vanno a capo sotto i testi. */
+    gap: 14px 24px; /* >> Spazio di 14px tra le righe e 24px tra le colonne. */
+    padding: 10px 0 2px 0; /* >> 10px di spazio sopra e 2px sotto. */
+}
+
+.home-title { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.01em; } /* >> REGOLA: .home-title è il titolo grande "Markets" della home, e anche il titolo delle pagine in arrivo (className="home-title" in ui/home.py, home_page e placeholder_page): 1.75rem, grassetto 700. */
+.home-head .hint { font-size: 0.87rem; } /* >> REGOLA: le spiegazioni .hint dentro l'intestazione della home sono un po' più piccole delle altre: un selettore più specifico vince su uno più generale. */
+
+.home-last-close { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--muted); } /* >> REGOLA: .home-last-close è la riga "Last close: 27 Nov 2026" della home (className="home-last-close" in ui/home.py, riempita dal callback update_home): piccola e grigia. */
+.home-last-close b { color: var(--ink); font-weight: 600; } /* >> REGOLA: la data in grassetto dentro "Last close" (l'html.B creato da update_home): colore dei titoli. */
+.home-refresh { margin: 2px 0 0 0; font-size: 0.75rem; color: var(--muted); } /* >> REGOLA: .home-refresh è la riga dell'aggiornamento dei dati, per esempio "Updating prices... 37 / 230" (className="home-refresh" in ui/home.py, riempita da show_refresh): ancora più piccola e grigia. */
+.home-refresh:empty { display: none; } /* >> REGOLA: :empty è la pseudo-classe di un elemento senza contenuto: quando non c'è nessun aggiornamento la riga è vuota e display: none la toglie del tutto, così non lascia uno spazio vuoto. */
+
+.home-periods .period-btn { min-width: 44px; min-height: 32px; font-size: 0.8rem; font-weight: 600; } /* >> REGOLA: i pulsanti di periodo dentro il gruppo della home (.home-periods .period-btn; classi da ui/home.py, home_page): larghi almeno 44px e alti almeno 32px, così sono facili da cliccare anche sul telefono, con testo piccolo e semi-grassetto. */
+
+.home-section { margin-top: 24px; } /* >> REGOLA: .home-section è ogni sezione della home, una per classe di attività (className="home-section" della html.Section in ui/home.py, funzione sections): 24px di spazio sopra. */
+
+.home-section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } /* >> REGOLA: .home-section-head è l'intestazione di ogni sezione con l'icona e il titolo, per esempio "Fixed Income" (className="home-section-head" in ui/home.py): icona e titolo in fila, centrati verticalmente, 8px tra loro e 10px sotto. */
+.home-section-head img { width: 18px; height: 18px; } /* >> REGOLA: l'icona della sezione (l'html.Img dentro l'intestazione): 18 × 18 pixel. */
+.home-section-head h2 { font-size: 1.05rem; } /* >> REGOLA: il titolo h2 della sezione: 1.05rem, molto più piccolo del titolo h2 normale. */
+
+.tile-grid { /* >> REGOLA: .tile-grid è la griglia delle schede di una sezione della home (className="tile-grid" in ui/home.py). */
+    display: grid; /* >> Una griglia CSS. */
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); /* >> repeat(auto-fill, minmax(165px, 1fr)): tante colonne quante ne stanno, larghe almeno 165px; su uno schermo largo le schede stanno in molte colonne, su un telefono in una o due. */
+    gap: 10px; /* >> 10px di spazio tra le schede. */
+}
+
+.tile { /* >> REGOLA: .tile è ogni scheda della home, cioè ogni indice, con mercato, nome, valore, variazione e freccia; è un link cliccabile (className="tile ..." del dcc.Link in ui/home.py, funzione tile). Ricorda che le variabili della palette scura (righe 32-44) valgono anche qui, quindi la scheda è blu scuro. */
+    display: flex; /* >> Flexbox: il blocco del testo e la freccia in fila. */
+    align-items: center; /* >> Centrati verticalmente. */
+    justify-content: space-between; /* >> Il testo a sinistra e la freccia a destra. */
+    gap: 8px; /* >> 8px tra testo e freccia. */
+    padding: 12px; /* >> 12px di spaziatura interna. */
+    background: var(--card); /* >> Sfondo blu scuro, la --card della palette scura. */
+    border: 1px solid var(--line); /* >> Bordo blu scuro. */
+    border-radius: 10px; /* >> Angoli arrotondati di 10px. */
+    box-shadow: 0 2px 6px rgba(11, 31, 51, 0.18);   /* lifts the dark tile off the white page */ /* >> Un'ombra leggera sotto la scheda; come dice il commento degli autori stacca la scheda scura dalla pagina bianca. */
+    color: var(--text); /* >> Colore del testo della palette scura. */
+    text-decoration: none; /* >> Nessuna sottolineatura, anche se la scheda è un link. */
+    transition: border-color 0.15s; /* >> Il cambio di colore del bordo è animato in 0,15 secondi. */
+}
+
+.tile:hover, .tile:focus-visible { border-color: var(--accent); } /* >> REGOLA: una scheda con il mouse sopra o con il focus da tastiera: il bordo diventa verde acqua, per far capire che si può cliccare. */
+
+.tile-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; } /* >> REGOLA: .tile-text è il blocco dei testi della scheda (className="tile-text" in ui/home.py): flexbox in colonna (flex-direction: column mette i figli uno sotto l'altro), 3px tra le righe; min-width: 0 permette al blocco di restringersi quando la scheda è stretta, invece di uscirne. */
+.tile-market { /* >> REGOLA: .tile-market è la riga piccola in alto nella scheda con il nome del mercato, per esempio "NEW YORK STOCK EXCHANGE" (className="tile-market" in ui/home.py). */
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; /* >> Testo piccolissimo (0.65rem), semi-grassetto, lettere distanziate e tutto maiuscolo. */
+    color: var(--accent); /* >> Colore verde acqua. */
+}
+.tile-name { font-size: 0.8rem; font-weight: 600; color: var(--ink); line-height: 1.35; } /* >> REGOLA: .tile-name è il nome dell'indice nella scheda, per esempio "S&P 500" (className="tile-name" in ui/home.py): piccolo, semi-grassetto, bianco. */
+.tile-value { font-size: 1.05rem; font-weight: 600; color: var(--ink); white-space: nowrap; } /* >> REGOLA: .tile-value è il valore grande della scheda, per esempio "6,032.38" (className="tile-value" in ui/home.py); white-space: nowrap impedisce che il numero vada a capo a metà. */
+.tile-change { font-size: 0.8rem; font-weight: 500; } /* >> REGOLA: .tile-change è la variazione, per esempio "+1.23% 1D" (className="tile-change" in ui/home.py): piccola e di peso medio; il colore lo decidono le regole delle righe 307-311. */
+.tile-period { color: var(--muted); font-weight: 400; } /* >> REGOLA: .tile-period è il periodo dopo la variazione, per esempio " 1M" (className="tile-period" dell'html.Span in ui/home.py): grigio e non grassetto. */
+
+.tile-arrow { /* >> REGOLA: .tile-arrow è il cerchio con la freccia ↑ o ↓ a destra della scheda (className="tile-arrow" in ui/home.py). */
+    flex: none; /* >> flex: none impedisce al cerchio di allargarsi o restringersi: resta sempre della stessa misura. */
+    width: 36px; /* >> Largo 36 pixel. */
+    height: 36px; /* >> Alto 36 pixel. */
+    border-radius: 50%; /* >> border-radius: 50% trasforma il quadrato in un cerchio. */
+    display: flex; /* >> Flexbox, per centrare la freccia dentro il cerchio: ... */
+    align-items: center; /* >> ... in verticale ... */
+    justify-content: center; /* >> ... e in orizzontale. */
+    font-size: 1.15rem; /* >> La freccia è un po' più grande del testo. */
+    font-weight: 700; /* >> In grassetto 700. */
+}
+
+.tile-good .tile-change, .tile-good .tile-arrow { color: var(--positive); } /* >> REGOLA: in una scheda "buona" (classe tile-good, messa da ui/home.py quando la variazione è positiva per un prezzo o negativa per un rendimento), la variazione e la freccia sono verdi. */
+.tile-good .tile-arrow { background: rgba(74, 222, 128, 0.14); } /* >> REGOLA: il cerchio della freccia di una scheda buona ha uno sfondo verde molto trasparente (14% di opacità). */
+.tile-bad .tile-change, .tile-bad .tile-arrow { color: var(--negative); } /* >> REGOLA: in una scheda "cattiva" (classe tile-bad, da ui/home.py), variazione e freccia sono rosse. */
+.tile-bad .tile-arrow { background: rgba(248, 113, 113, 0.14); } /* >> REGOLA: il cerchio della freccia di una scheda cattiva ha uno sfondo rosso molto trasparente. */
+.tile-na .tile-change, .tile-na .tile-arrow { color: var(--muted); } /* >> REGOLA: in una scheda senza dati (classe tile-na, da ui/home.py), variazione e trattino sono grigi. */
+.tile-na .tile-arrow { background: var(--card-soft); } /* >> REGOLA: il cerchio di una scheda senza dati ha lo sfondo blu scuro della barra dei controlli. */
+
+.placeholder { padding-top: 18px; } /* >> REGOLA: .placeholder è la pagina "in arrivo" di Portfolio e News (className="home placeholder" in ui/home.py, funzione placeholder_page): 18px di spazio sopra. */
+.placeholder a { display: inline-block; margin-top: 14px; } /* >> REGOLA: il link "Back to the markets" della pagina in arrivo: in linea ma con margine, 14px sotto il testo. */
+
+/* ---------- selectors (security, period, frequency) ---------- */
+.controls { /* >> REGOLA: .controls è la barra grigia dei menu sopra i grafici (titolo, periodo, frequenza) e la riga del periodo (className="controls" in _common.py, _compare.py, _price_view.py ed equity.py). */
+    display: flex; /* >> Flexbox: i menu in fila. */
+    flex-wrap: wrap; /* >> Vanno a capo se lo schermo è stretto. */
+    gap: 14px 36px; /* >> Spazio di 14px tra le righe e 36px tra i menu. */
+    align-items: flex-end; /* >> Allineati in basso, così le caselle dei menu sono alla stessa altezza anche se le etichette sopra sono diverse. */
+    margin: 22px 0 6px 0; /* >> 22px di spazio sopra e 6px sotto la barra. */
+    padding: 16px 18px; /* >> Spaziatura interna: 16px sopra e sotto, 18px ai lati. */
+    background: var(--card-soft); /* >> Sfondo grigio chiarissimo --card-soft. */
+    border-radius: var(--radius); /* >> Angoli arrotondati di 12px. */
+}
+
+.control-wide { flex: 1 1 300px; max-width: 440px; } /* >> REGOLA: .control-wide sono le caselle larghe, come il menu dei titoli con la ricerca (className="control control-wide" in _common.py, _compare.py ed equity.py); flex: 1 1 300px vuol dire: può crescere (1), può restringersi (1) e parte da 300px; max-width 440px evita che diventi troppo larga. */
+
+.field-label { /* >> REGOLA: .field-label sono le etichette sopra i menu, come "Security", "Period", "Custom period" (className="field-label" in _common.py, _compare.py, _price_view.py, equity.py e nei template del login). */
+    display: block; /* >> display: block mette l'etichetta su una riga sua, sopra il menu. */
+    margin: 0 0 6px 0; /* >> 6px di spazio sotto, tra etichetta e menu. */
+    font-weight: 500; /* >> Peso medio 500. */
+    font-size: 0.85rem; /* >> Testo piccolo, 0.85rem. */
+    color: var(--muted); /* >> Colore grigio. */
+}
+
+/* ---------- "pills": radio items, checklists and period buttons ----------
+   One look for every pill of the site, with contrast >= 4.5:1 in every state (light pages):
+     normal    text on white            15:1
+     hover     accent on white           5.5:1
+     selected  white on dark teal        5.5:1
+     disabled  muted on white            4.8:1
+   The long selectors are on purpose: Dash 4 loads, AFTER this file, the rule
+   .dash-options-list-option:not(:has(input[disabled])):hover / :focus-within
+   { color: var(--Dash-Fill-Interactive-Strong) }  (purple #7f4bc4), which after a
+   click (focus stays on the radio) painted the selected text purple on green (1.04:1).
+   Every rule below is more specific than that one. */
+.choice { display: flex; flex-wrap: wrap; gap: 6px; } /* >> REGOLA: .choice sono i gruppi di scelte a "pillola" (dcc.RadioItems e dcc.Checklist con className="choice" in _common.py ed equity.py, per esempio il periodo, la frequenza Daily/Weekly/Monthly, il tipo di grafico e "Compare with the benchmark"): in fila con flexbox, che vanno a capo, con 6px tra loro. */
+
+.choice label, /* >> REGOLA: prima parte del selettore: ogni scelta dentro un gruppo .choice, cioè la sua etichetta (label), che Dash crea per ogni opzione; il commento degli autori sopra spiega che tutte le "pillole" del sito hanno lo stesso aspetto, con un contrasto di almeno 4.5:1 in ogni stato. */
+.period-btn { /* >> Seconda parte: .period-btn, i pulsanti di periodo (6 months, 1 year, ..., YTD nelle pagine e 1D, 1M, ... nella home; className="period-btn" in _price_view.py, equity.py e ui/home.py); hanno lo stesso aspetto delle scelte. */
+    position: relative; /* >> position: relative fa della pillola il riferimento per il cerchietto della scelta nascosto dentro (righe 368-373). */
+    margin: 0; /* >> Nessun margine. */
+    padding: 6px 13px; /* >> Spaziatura interna: 6px sopra e sotto, 13px ai lati. */
+    background: var(--card); /* >> Sfondo bianco. */
+    border: 1px solid var(--line); /* >> Bordo grigio sottile. */
+    border-radius: 999px; /* >> border-radius: 999px, un raggio enorme, rende i lati corti dei semicerchi completi: è la forma a "pillola", qualunque sia la larghezza del testo. */
+    color: var(--text); /* >> Colore del testo normale. */
+    font-family: var(--font); /* >> Lo stesso carattere della pagina, perché i pulsanti non lo ereditano. */
+    font-size: 0.9rem; /* >> Testo 0.9rem. */
+    cursor: pointer; /* >> Cursore a mano. */
+    transition: background 0.15s, border-color 0.15s, color 0.15s; /* >> Animazione di 0,15 secondi per sfondo, bordo e colore quando cambia lo stato. */
+}
+
+/* the real radio / checkbox is hidden: the whole pill is the control */
+.choice input[type="radio"], /* >> REGOLA: prima parte del selettore: il vero pulsante rotondo (input type="radio") dentro una scelta: un "selettore di attributo" tra parentesi quadre colpisce gli elementi con quell'attributo; come dice il commento degli autori sopra, il controllo vero è nascosto e tutta la pillola fa da controllo. */
+.choice input[type="checkbox"] { /* >> Seconda parte: la vera casella di spunta (input type="checkbox"), per "Compare with the benchmark". */
+    position: absolute; /* >> position: absolute toglie l'input dal flusso, così non occupa spazio dentro la pillola. */
+    opacity: 0; /* >> opacity: 0 lo rende invisibile, ma resta nella pagina: la tastiera e gli screen reader lo trovano ancora, a differenza di display: none. */
+    pointer-events: none; /* >> pointer-events: none fa passare i clic attraverso l'input invisibile fino alla pillola. */
+}
+
+/* normal: also while focused (overrides the purple text and the margin of Dash 4) */
+.choice label.dash-options-list-option:not(:has(input[disabled])) { /* >> REGOLA: le scelte che Dash 4 crea con la sua classe dash-options-list-option (non è nel nostro codice: la mette Dash stesso sulle opzioni), non disattivate; :not(...) esclude gli elementi che corrispondono a ciò che sta tra parentesi e :has(...) colpisce un elemento che CONTIENE quello che sta tra parentesi, quindi "label che non contiene un input disattivato". Come spiegano i commenti degli autori, questi selettori lunghi servono a battere la regola di Dash 4, caricata DOPO questo file, che colorava di viola il testo selezionato; in CSS vince la regola più specifica. */
+    margin: 0; /* >> Toglie il margine che aggiunge Dash 4. */
+    color: var(--text); /* >> Il testo resta del colore normale anche quando la scelta ha il focus. */
+}
+
+/* hover and keyboard focus of a pill that is not selected */
+.choice label:not(:has(input:checked)):hover, /* >> REGOLA: prima parte di un selettore lungo di 5 righe: una scelta NON selezionata (non contiene un input :checked) con il mouse sopra. */
+.choice label.dash-options-list-option:not(:has(input[disabled])):not(:has(input:checked)):hover, /* >> La stessa cosa per le scelte con la classe di Dash 4, più specifica, per battere la regola viola di Dash. */
+.choice label.dash-options-list-option:not(:has(input[disabled])):not(:has(input:checked)):has(input:focus-visible), /* >> Una scelta non selezionata che ha il focus da tastiera (contiene un input con :focus-visible). */
+.period-btn:not(.active):not(:disabled):hover, /* >> Un pulsante di periodo non attivo (:not(.active)) e non disattivato, con il mouse sopra. */
+.period-btn:not(.active):not(:disabled):focus-visible { /* >> Lo stesso pulsante con il focus da tastiera. */
+    border-color: var(--accent); /* >> In tutti questi casi il bordo diventa verde, ... */
+    color: var(--accent); /* >> ... e anche il testo: la pillola si "accende" di verde al passaggio del mouse. */
+}
+
+/* selected: white text on the accent, whatever the hover / focus state */
+.choice label:has(input:checked), /* >> REGOLA: prima parte: una scelta che contiene l'input selezionato (:checked è la pseudo-classe di un radio o checkbox scelto); come dice il commento degli autori, il selezionato è testo bianco sul verde in qualsiasi stato. */
+.choice label.dash-options-list-option:not(:has(input[disabled])):has(input:checked), /* >> La stessa cosa con la classe di Dash 4, più specifica. */
+.period-btn.active { /* >> Il pulsante di periodo attivo: due classi attaccate senza spazio (.period-btn.active) vogliono dire un elemento con ENTRAMBE le classi; la classe "active" la aggiungono home.py, _price_view.py ed equity.py al pulsante del periodo scelto ("period-btn active"). */
+    background: var(--accent); /* >> Sfondo verde --accent: è così che si vede il periodo selezionato, per esempio "1 year". */
+    border-color: var(--accent); /* >> Bordo verde. */
+    color: var(--on-accent); /* >> Testo bianco. */
+}
+
+.choice label.dash-options-list-option:not(:has(input[disabled])):has(input:checked):hover, /* >> REGOLA: una scelta selezionata di Dash 4 con il mouse sopra ... */
+.period-btn.active:not(:disabled):hover { /* >> ... e il pulsante di periodo attivo con il mouse sopra: ... */
+    background: var(--accent-strong); /* >> ... lo sfondo diventa un verde più scuro, ... */
+    border-color: var(--accent-strong); /* >> ... anche il bordo, ... */
+    color: var(--on-accent); /* >> ... e il testo resta bianco. */
+}
+
+/* disabled: muted text on the card colour */
+.choice label.dash-options-list-option:has(input[disabled]), /* >> REGOLA: una scelta di Dash 4 disattivata (contiene un input [disabled]) ... */
+.period-btn:disabled { /* >> ... e un pulsante di periodo disattivato (:disabled); come dice il commento degli autori, testo grigio sul bianco. */
+    background: var(--card); /* >> Sfondo bianco. */
+    border-style: dashed; /* >> Bordo tratteggiato (dashed), per far capire che non è attivo. */
+    border-color: var(--line); /* >> Bordo grigio. */
+    color: var(--muted); /* >> Testo grigio. */
+    cursor: not-allowed; /* >> Il cursore diventa il simbolo di divieto. */
+}
+
+/* visible keyboard focus */
+.choice label:has(input:focus-visible), /* >> REGOLA: una scelta il cui input ha il focus da tastiera ... */
+.period-btn:focus-visible { /* >> ... e un pulsante di periodo con il focus da tastiera: come dice il commento degli autori, il focus deve essere visibile. */
+    outline: 2px solid var(--accent); /* >> Un contorno verde di 2px attorno alla pillola. */
+    outline-offset: 2px; /* >> Staccato di 2px. */
+}
+
+/* ---------- key numbers: one strip with dividers ----------
+   ALWAYS one row, whatever the number of boxes (7 for a security, 5 elsewhere):
+   equal columns that shrink with the window; below 112px per box the strip scrolls
+   horizontally instead of wrapping. The font sizes follow the width of each box
+   (container query units: 1cqi = 1% of the box width), so "3,574.50 GBp" stays on
+   one line. */
+.kpi-row { /* >> REGOLA: .kpi-row è la striscia dei riquadri dei numeri chiave (Last price, Return, Volatility, ...) sopra i grafici (className="kpi-row" in _price_view.py, _compare.py, equity.py, fixed_income.py e generic.py); come spiega il commento degli autori, SEMPRE una riga sola, con colonne uguali. */
+    display: grid; /* >> Una griglia. */
+    grid-auto-flow: column; /* >> grid-auto-flow: column mette ogni nuovo riquadro in una nuova colonna, mai in una nuova riga: per questo i riquadri restano su una riga sola, che siano 5 o 7. */
+    grid-auto-columns: minmax(112px, 1fr); /* >> Ogni colonna è larga almeno 112px e le colonne si dividono lo spazio in parti uguali. */
+    margin: 18px 0 8px 0; /* >> 18px di spazio sopra e 8px sotto. */
+    border: 1px solid var(--line); /* >> Un bordo grigio attorno a tutta la striscia. */
+    border-radius: var(--radius); /* >> Angoli arrotondati di 12px. */
+    overflow-x: auto; /* >> overflow-x: auto: se i riquadri non stanno nella finestra (sotto i 112px ciascuno), la striscia scorre in orizzontale invece di andare a capo, come dice il commento degli autori. */
+    overflow-y: hidden; /* >> Nessuno scorrimento verticale. */
+}
+
+.kpi-card { /* >> REGOLA: .kpi-card è ogni riquadro di un numero chiave (className="kpi-card" in ui/components.py, funzione kpi_card). */
+    container-type: inline-size; /* >> container-type: inline-size rende il riquadro un "contenitore": i suoi figli possono usare le unità cqi, dove 1cqi è l'1% della larghezza del riquadro, come spiega il commento degli autori; così i caratteri si adattano alla larghezza di ogni riquadro e un valore lungo come "3,574.50 GBp" resta su una riga. */
+    min-width: 0; /* >> min-width: 0 permette al riquadro di restringersi sotto la larghezza del suo testo. */
+    padding: 12px clamp(8px, 1.1vw, 16px) 14px clamp(8px, 1.1vw, 16px); /* >> Spaziatura: 12px sopra, 14px sotto e ai lati clamp(8px, 1.1vw, 16px), cioè l'1,1% della larghezza della finestra (vw = viewport width) ma mai meno di 8px né più di 16px. */
+}
+
+/* divider between neighbours (no negative margin: it would add 1px of scroll) */
+.kpi-card + .kpi-card { border-left: 1px solid var(--line); } /* >> REGOLA: il "selettore di fratello adiacente" (+) colpisce un elemento che viene SUBITO dopo un altro con lo stesso genitore: .kpi-card + .kpi-card sono tutti i riquadri tranne il primo, e ognuno riceve una linea grigia a sinistra; è il divisore tra riquadri vicini, senza una linea in più all'inizio della striscia. */
+
+.kpi-label { /* >> REGOLA: .kpi-label è l'etichetta piccola in alto in ogni riquadro, per esempio "Volatility (ann.)" (className="kpi-label" in ui/components.py, funzione kpi_card, che le aggiunge anche la spiegazione al passaggio del mouse). */
+    font-size: clamp(0.72rem, 9cqi, 0.85rem); /* >> La dimensione del testo è clamp(minimo, preferito, massimo): preferibilmente il 9% della larghezza del riquadro (9cqi), ma mai sotto 0.72rem né sopra 0.85rem. */
+    line-height: 1.25; /* >> Interlinea stretta, 1.25. */
+    color: var(--muted); /* >> Colore grigio. */
+    cursor: default; /* >> Il cursore normale a freccia, perché l'etichetta mostra solo un suggerimento e non è cliccabile. */
+}
+
+.kpi-value { /* >> REGOLA: .kpi-value è il numero grande di ogni riquadro, per esempio "14.20 EUR" o "+12.35%" (className="kpi-value ..." in ui/components.py, funzione kpi_card, con in più "positive" o "negative"). */
+    margin-top: 2px; /* >> 2px di spazio sopra, sotto l'etichetta. */
+    font-size: clamp(0.95rem, 14.5cqi, 1.9rem); /* >> Dimensione preferita il 14,5% della larghezza del riquadro, tra 0.95rem e 1.9rem: in un riquadro largo il numero è grande, in uno stretto si rimpicciolisce. */
+    font-weight: 500; /* >> Peso medio 500. */
+    letter-spacing: -0.02em; /* >> Cifre un po' più strette. */
+    white-space: nowrap;        /* a value never wraps */ /* >> Come dice il commento degli autori, il valore non va mai a capo. */
+    color: var(--ink); /* >> Colore dei titoli. */
+}
+
+.positive { color: var(--positive) !important; } /* >> REGOLA: .positive è la classe dei valori positivi, data da tone_of() in ui/components.py (per esempio ai rendimenti e ai riquadri): testo verde; !important dà alla regola la precedenza su tutte le altre, così il verde vince anche sul colore del riquadro. */
+.negative { color: var(--negative) !important; } /* >> REGOLA: .negative, sempre da tone_of() in ui/components.py: testo rosso, con la stessa precedenza. */
+td.positive, td.negative, span.positive, span.negative { font-weight: 600; } /* >> REGOLA: "elemento.classe" colpisce solo quel tag con quella classe: le celle di tabella (td) e i testi in linea (span, come quelli di signed_pct in _price_view.py) positivi o negativi sono anche in semi-grassetto, per risaltare nelle tabelle. */
+
+/* ---------- tables ---------- */
+table { /* >> REGOLA: tutte le tabelle (tag <table>, creato da html.Table in grid_table e key_value_table di ui/components.py). */
+    border-collapse: collapse; /* >> border-collapse: collapse unisce i bordi delle celle vicine in una sola linea, invece di due linee affiancate. */
+    width: 100%; /* >> La tabella occupa tutta la larghezza disponibile ... */
+    max-width: 640px; /* >> ... ma al massimo 640px, così le tabelle a due colonne non si allargano troppo. */
+    margin: 6px 0 0 0; /* >> 6px di spazio sopra. */
+}
+
+th { /* >> REGOLA: le celle di intestazione delle tabelle (tag <th>, html.Th in grid_table). */
+    text-align: right; /* >> Testo allineato a destra, come i numeri sotto. */
+    padding: 8px 14px; /* >> Spaziatura: 8px sopra e sotto, 14px ai lati. */
+    font-weight: 500; /* >> Peso medio. */
+    font-size: 0.85rem; /* >> Testo piccolo. */
+    color: var(--muted); /* >> Colore grigio. */
+    border-bottom: 1px solid var(--ink-soft); /* >> Una linea scura sotto l'intestazione, che la separa dai dati. */
+}
+
+td { /* >> REGOLA: le celle dei dati (tag <td>, html.Td in grid_table e key_value_table). */
+    padding: 9px 14px; /* >> Spaziatura: 9px sopra e sotto, 14px ai lati. */
+    text-align: right; /* >> Allineate a destra, perché i numeri si leggono meglio allineati sulle unità. */
+    font-variant-numeric: tabular-nums;   /* digits of the same width: numbers line up */ /* >> Come dice il commento degli autori, cifre tutte della stessa larghezza, così i numeri si allineano in colonna. */
+    border-bottom: 1px solid var(--line); /* >> Una linea grigia sottile sotto ogni riga. */
+}
+
+td.label-cell { /* >> REGOLA: le celle delle etichette nelle tabelle a due colonne, per esempio "P/E" o "Dividend yield" (className="label-cell" dell'html.Td in ui/components.py, funzione key_value_table). */
+    font-weight: 400; /* >> Peso normale. */
+    color: var(--ink-soft); /* >> Colore grigio scuro --ink-soft. */
+    cursor: default; /* >> Cursore a freccia, perché l'etichetta mostra solo la spiegazione al passaggio del mouse. */
+}
+
+/* first column (labels) on the left */
+table th:first-child, table td:first-child { text-align: left; padding-left: 4px; } /* >> REGOLA: :first-child è la pseudo-classe del primo figlio del suo genitore: qui la prima cella di ogni riga, intestazione compresa; come dice il commento degli autori, la prima colonna, quella dei nomi, è allineata a sinistra, con soli 4px di spazio a sinistra. */
+
+/* table of numbers only (e.g. Performance): equal columns, every cell aligned on the
+   right like the numbers, header included (overrides the left first column above) */
+.perf-table { table-layout: fixed; max-width: 820px; } /* >> REGOLA: .perf-table è la tabella "Performance" della pagina Equity, con i rendimenti 1D, 1W, 1M, ... (class_name="perf-table" passato a grid_table da equity.py, callback performance); table-layout: fixed fa colonne tutte uguali, decise dalla larghezza della tabella e non dal contenuto, e la tabella è larga al massimo 820px. */
+
+.perf-table th, /* >> REGOLA: prima riga di un selettore di 4 righe: le intestazioni della tabella Performance, ... */
+.perf-table td, /* >> ... le sue celle, ... */
+.perf-table th:first-child, /* >> ... e anche la prima intestazione, ... */
+.perf-table td:first-child { /* >> ... e la prima cella: come dice il commento degli autori, questa regola più specifica annulla l'allineamento a sinistra della prima colonna, perché qui sono tutti numeri. */
+    text-align: right; /* >> Tutto allineato a destra. */
+    padding: 8px 14px; /* >> Spaziatura uguale per tutte le celle. */
+}
+
+.table-note { margin: 6px 0 0 0; font-size: 0.8rem; color: var(--muted); } /* >> REGOLA: .table-note è la nota sotto la tabella Performance, "Selected period: ... Other columns: up to ..." (className="table-note" in equity.py): 6px sopra, piccola e grigia. */
+
+/* ---------- buttons and messages ---------- */
+.download-btn { /* >> REGOLA: .download-btn sono i pulsanti verdi "Download CSV" (className="download-btn" in _price_view.py ed equity.py), e anche il pulsante di invio dei moduli di login (auth/templates/base.html). */
+    margin: 16px 0 4px 0; /* >> Margine: 16px sopra, 4px sotto. */
+    padding: 9px 18px; /* >> Spaziatura interna: 9px sopra e sotto, 18px ai lati. */
+    background: var(--accent); /* >> Sfondo verde --accent. */
+    color: var(--on-accent); /* >> Testo bianco. */
+    border: none; /* >> Nessun bordo. */
+    border-radius: var(--radius-small); /* >> Angoli arrotondati piccoli, 8px. */
+    font-family: var(--font); /* >> Il carattere della pagina. */
+    font-weight: 600; /* >> Semi-grassetto. */
+    cursor: pointer; /* >> Cursore a mano. */
+}
+
+.download-btn:hover { background: var(--accent-strong); } /* >> REGOLA: il pulsante Download con il mouse sopra: lo sfondo diventa un verde più scuro. */
+
+.error { /* >> REGOLA: .error sono i messaggi in rosso, come "Not enough price data..." o "No prices in the database..." (className="error" in _price_view.py, _compare.py, commodities.py, equity.py, fixed_income.py, generic.py e nei template del login). */
+    color: var(--negative); /* >> Testo rosso. */
+    font-weight: 500; /* >> Peso medio. */
+    margin: 10px 0 0 0; /* >> 10px di spazio sopra. */
+}
+
+.error:empty { display: none; } /* >> REGOLA: un messaggio di errore vuoto (:empty) viene tolto del tutto: i Div dei messaggi esistono sempre nella pagina, ma sono vuoti quando va tutto bene, e così non lasciano uno spazio bianco. */
+
+/* ---------- phones and small windows ---------- */
+@media (max-width: 760px) { /* >> REGOLA: @media è una "media query": le regole tra le sue graffe valgono SOLO quando la condizione è vera, qui quando la finestra è larga al massimo 760px, cioè telefoni e finestre piccole, come dice il commento degli autori; è così che la dashboard si adatta allo schermo (design "responsive"). */
+    .home-title { font-size: 1.5rem; } /* >> REGOLA (solo su schermi piccoli): .home-title, il titolo "Markets" della home (className="home-title" in ui/home.py), diventa più piccolo, 1.5rem. */
+    .topbar-inner, .content, .disclaimer { padding-left: 16px; padding-right: 16px; } /* >> REGOLA (solo su schermi piccoli): la barra in alto (.topbar-inner, ui/app.py), il contenuto delle pagine (.content, ui/app.py) e l'avviso in fondo (.disclaimer, ui/app.py) hanno solo 16px ai lati invece di 28px, per non sprecare spazio. */
+    .panel { padding: 18px 16px 22px 16px; } /* >> REGOLA (solo su schermi piccoli): i pannelli delle pagine (.panel, nelle pagine dei mercati) hanno meno spaziatura interna. */
+    .topbar-inner { grid-template-columns: 1fr; justify-items: center; } /* >> REGOLA (solo su schermi piccoli): la griglia della barra in alto (.topbar-inner, ui/app.py) passa a una sola colonna (1fr) con gli elementi centrati: il logo sopra e il menu sotto, invece che affiancati. */
+    .topbar-spacer { display: none; } /* >> REGOLA (solo su schermi piccoli): lo spazio vuoto a destra della barra (className="topbar-spacer" in ui/app.py) viene nascosto, perché con una sola colonna non serve più a centrare il menu. */
+    .nav-link, .nav-title { padding: 12px 8px; } /* >> REGOLA (solo su schermi piccoli): le voci del menu (.nav-link e .nav-title, ui/home.py) sono più basse, 12px sopra e sotto invece di 20px. */
+    .nav-mega-inner { padding: 16px; max-height: 70vh; overflow-y: auto; } /* >> REGOLA (solo su schermi piccoli): il menu a tendina Market (.nav-mega-inner, ui/home.py) ha meno spaziatura e un'altezza massima del 70% dello schermo (vh = viewport height); se i mercati non ci stanno, il menu scorre in verticale. */
+    th, td { padding-left: 6px; padding-right: 6px; } /* >> REGOLA (solo su schermi piccoli): le celle di tutte le tabelle (th e td, create da ui/components.py) hanno solo 6px ai lati, così le tabelle ci stanno nello schermo stretto. */
+}
+/* ---------- equity: period row and chart selector ---------- */
+.period-row { justify-content: space-between; margin-top: 0; } /* >> REGOLA: .period-row è la riga del periodo in cima alle pagine (className="controls period-row" in _price_view.py ed equity.py): i pulsanti preimpostati a sinistra e le date (con gli eventuali pulsanti CSV) a destra, grazie a space-between, e nessun margine sopra. */
+
+.period-buttons { display: flex; flex-wrap: wrap; gap: 6px; } /* >> REGOLA: .period-buttons è il gruppo dei pulsanti di periodo (className="period-buttons" in _price_view.py, equity.py e ui/home.py): in fila con flexbox, che vanno a capo, con 6px tra loro. */
+
+/* .period-btn: see the "pills" section above */
+
+.chart-controls { /* >> REGOLA: .chart-controls è la riga dei controlli del grafico della pagina Equity: tipo di grafico, casella del confronto con l'indice e frequenza (className="chart-controls" in equity.py). */
+    display: flex; /* >> Flexbox: i controlli in fila. */
+    flex-wrap: wrap; /* >> Vanno a capo se lo schermo è stretto. */
+    gap: 10px 28px; /* >> 10px tra le righe e 28px tra i controlli. */
+    align-items: center; /* >> Centrati verticalmente. */
+    margin: 14px 0 0 0; /* >> 14px di spazio sopra. */
+}
+
+.inline-control { display: flex; align-items: center; gap: 10px; } /* >> REGOLA: .inline-control è il blocco della frequenza "Prices chart frequency" con le sue scelte nella stessa riga (className="inline-control" in equity.py): flexbox, centrato in verticale, 10px tra etichetta e scelte. */
+
+.inline-label { display: inline; margin: 0; } /* >> REGOLA: .inline-label è l'etichetta "Prices chart frequency" messa accanto alle scelte e non sopra (className="field-label inline-label" in equity.py): display: inline la tiene in linea e annulla il display: block di .field-label, e niente margine. */
