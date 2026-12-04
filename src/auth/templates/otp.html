@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block fields %}
+<h2>Verification code</h2>
+<p class="hint">Step 2 of 2: the 6-digit code of your authenticator app.</p>
+<label class="field-label" for="code">Code</label>
+<input class="auth-input auth-code" id="code" name="code" inputmode="numeric" maxlength="7"
+       autocomplete="one-time-code" required autofocus>
+{% endblock %}
+{% block button %}Sign in{% endblock %}

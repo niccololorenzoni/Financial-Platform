@@ -1,0 +1,175 @@
+security_id,name,market_id,security_type,currency,yahoo_symbol,mock_symbol
+AAPL,Apple Inc.,NASDAQ,stock,USD,AAPL,AAPL
+MSFT,Microsoft Corp.,NASDAQ,stock,USD,MSFT,MSFT
+NVDA,NVIDIA Corp.,NASDAQ,stock,USD,NVDA,NVDA
+AMZN,Amazon.com Inc.,NASDAQ,stock,USD,AMZN,AMZN
+GOOGL,Alphabet Inc. (Class A),NASDAQ,stock,USD,GOOGL,GOOGL
+META,Meta Platforms Inc.,NASDAQ,stock,USD,META,META
+TSLA,Tesla Inc.,NASDAQ,stock,USD,TSLA,TSLA
+AVGO,Broadcom Inc.,NASDAQ,stock,USD,AVGO,AVGO
+COST,Costco Wholesale,NASDAQ,stock,USD,COST,COST
+NFLX,Netflix Inc.,NASDAQ,stock,USD,NFLX,NFLX
+ADBE,Adobe Inc.,NASDAQ,stock,USD,ADBE,ADBE
+PEP,PepsiCo Inc.,NASDAQ,stock,USD,PEP,PEP
+CSCO,Cisco Systems,NASDAQ,stock,USD,CSCO,CSCO
+INTC,Intel Corp.,NASDAQ,stock,USD,INTC,INTC
+AMD,Advanced Micro Devices,NASDAQ,stock,USD,AMD,AMD
+JPM,JPMorgan Chase,NYSE,stock,USD,JPM,JPM
+KO,Coca-Cola,NYSE,stock,USD,KO,KO
+V,Visa Inc.,NYSE,stock,USD,V,V
+JNJ,Johnson & Johnson,NYSE,stock,USD,JNJ,JNJ
+WMT,Walmart Inc.,NYSE,stock,USD,WMT,WMT
+PG,Procter & Gamble,NYSE,stock,USD,PG,PG
+XOM,Exxon Mobil,NYSE,stock,USD,XOM,XOM
+BAC,Bank of America,NYSE,stock,USD,BAC,BAC
+DIS,Walt Disney Co.,NYSE,stock,USD,DIS,DIS
+MCD,McDonald's Corp.,NYSE,stock,USD,MCD,MCD
+HD,Home Depot,NYSE,stock,USD,HD,HD
+CVX,Chevron Corp.,NYSE,stock,USD,CVX,CVX
+PFE,Pfizer Inc.,NYSE,stock,USD,PFE,PFE
+IBM,IBM,NYSE,stock,USD,IBM,IBM
+GS,Goldman Sachs,NYSE,stock,USD,GS,GS
+ENI.MI,Eni,BIT,stock,EUR,ENI.MI,ENI.MI
+ISP.MI,Intesa Sanpaolo,BIT,stock,EUR,ISP.MI,ISP.MI
+ENEL.MI,Enel,BIT,stock,EUR,ENEL.MI,ENEL.MI
+UCG.MI,UniCredit,BIT,stock,EUR,UCG.MI,UCG.MI
+STLAM.MI,Stellantis,BIT,stock,EUR,STLAM.MI,STLAM.MI
+G.MI,Assicurazioni Generali,BIT,stock,EUR,G.MI,G.MI
+RACE.MI,Ferrari,BIT,stock,EUR,RACE.MI,RACE.MI
+STMMI.MI,STMicroelectronics,BIT,stock,EUR,STMMI.MI,STMMI.MI
+TIT.MI,Telecom Italia,BIT,stock,EUR,TIT.MI,TIT.MI
+PRY.MI,Prysmian,BIT,stock,EUR,PRY.MI,PRY.MI
+MB.MI,Mediobanca,BIT,stock,EUR,MB.MI,MB.MI
+LDO.MI,Leonardo,BIT,stock,EUR,LDO.MI,LDO.MI
+TEN.MI,Tenaris,BIT,stock,EUR,TEN.MI,TEN.MI
+SRG.MI,Snam,BIT,stock,EUR,SRG.MI,SRG.MI
+MONC.MI,Moncler,BIT,stock,EUR,MONC.MI,MONC.MI
+MC.PA,LVMH,EURONEXT,stock,EUR,MC.PA,MC.PA
+OR.PA,L'Oreal,EURONEXT,stock,EUR,OR.PA,OR.PA
+TTE.PA,TotalEnergies,EURONEXT,stock,EUR,TTE.PA,TTE.PA
+SAN.PA,Sanofi,EURONEXT,stock,EUR,SAN.PA,SAN.PA
+AIR.PA,Airbus,EURONEXT,stock,EUR,AIR.PA,AIR.PA
+BNP.PA,BNP Paribas,EURONEXT,stock,EUR,BNP.PA,BNP.PA
+SU.PA,Schneider Electric,EURONEXT,stock,EUR,SU.PA,SU.PA
+AI.PA,Air Liquide,EURONEXT,stock,EUR,AI.PA,AI.PA
+KER.PA,Kering,EURONEXT,stock,EUR,KER.PA,KER.PA
+CS.PA,AXA,EURONEXT,stock,EUR,CS.PA,CS.PA
+DG.PA,Vinci,EURONEXT,stock,EUR,DG.PA,DG.PA
+ASML.AS,ASML Holding,EURONEXT,stock,EUR,ASML.AS,ASML.AS
+INGA.AS,ING Groep,EURONEXT,stock,EUR,INGA.AS,INGA.AS
+AD.AS,Ahold Delhaize,EURONEXT,stock,EUR,AD.AS,AD.AS
+ABI.BR,Anheuser-Busch InBev,EURONEXT,stock,EUR,ABI.BR,ABI.BR
+SHEL.L,Shell,LSE,stock,GBp,SHEL.L,SHEL.L
+HSBA.L,HSBC Holdings,LSE,stock,GBp,HSBA.L,HSBA.L
+AZN.L,AstraZeneca,LSE,stock,GBp,AZN.L,AZN.L
+BP.L,BP,LSE,stock,GBp,BP.L,BP.L
+ULVR.L,Unilever,LSE,stock,GBp,ULVR.L,ULVR.L
+GSK.L,GSK,LSE,stock,GBp,GSK.L,GSK.L
+RIO.L,Rio Tinto,LSE,stock,GBp,RIO.L,RIO.L
+BARC.L,Barclays,LSE,stock,GBp,BARC.L,BARC.L
+LLOY.L,Lloyds Banking Group,LSE,stock,GBp,LLOY.L,LLOY.L
+VOD.L,Vodafone Group,LSE,stock,GBp,VOD.L,VOD.L
+DGE.L,Diageo,LSE,stock,GBp,DGE.L,DGE.L
+BATS.L,British American Tobacco,LSE,stock,GBp,BATS.L,BATS.L
+REL.L,RELX,LSE,stock,GBp,REL.L,REL.L
+NG.L,National Grid,LSE,stock,GBp,NG.L,NG.L
+LSEG.L,London Stock Exchange Group,LSE,stock,GBp,LSEG.L,LSEG.L
+SAP.DE,SAP,XETRA,stock,EUR,SAP.DE,SAP.DE
+SIE.DE,Siemens,XETRA,stock,EUR,SIE.DE,SIE.DE
+ALV.DE,Allianz,XETRA,stock,EUR,ALV.DE,ALV.DE
+DTE.DE,Deutsche Telekom,XETRA,stock,EUR,DTE.DE,DTE.DE
+BAS.DE,BASF,XETRA,stock,EUR,BAS.DE,BAS.DE
+BAYN.DE,Bayer,XETRA,stock,EUR,BAYN.DE,BAYN.DE
+BMW.DE,BMW,XETRA,stock,EUR,BMW.DE,BMW.DE
+MBG.DE,Mercedes-Benz Group,XETRA,stock,EUR,MBG.DE,MBG.DE
+VOW3.DE,Volkswagen (Pref.),XETRA,stock,EUR,VOW3.DE,VOW3.DE
+ADS.DE,Adidas,XETRA,stock,EUR,ADS.DE,ADS.DE
+DBK.DE,Deutsche Bank,XETRA,stock,EUR,DBK.DE,DBK.DE
+MUV2.DE,Munich Re,XETRA,stock,EUR,MUV2.DE,MUV2.DE
+IFX.DE,Infineon Technologies,XETRA,stock,EUR,IFX.DE,IFX.DE
+DHL.DE,DHL Group,XETRA,stock,EUR,DHL.DE,DHL.DE
+RWE.DE,RWE,XETRA,stock,EUR,RWE.DE,RWE.DE
+7203.T,Toyota Motor,TSE,stock,JPY,7203.T,7203.T
+6758.T,Sony Group,TSE,stock,JPY,6758.T,6758.T
+9984.T,SoftBank Group,TSE,stock,JPY,9984.T,9984.T
+6861.T,Keyence,TSE,stock,JPY,6861.T,6861.T
+8306.T,Mitsubishi UFJ Financial,TSE,stock,JPY,8306.T,8306.T
+9432.T,NTT,TSE,stock,JPY,9432.T,9432.T
+6501.T,Hitachi,TSE,stock,JPY,6501.T,6501.T
+7974.T,Nintendo,TSE,stock,JPY,7974.T,7974.T
+8035.T,Tokyo Electron,TSE,stock,JPY,8035.T,8035.T
+9983.T,Fast Retailing,TSE,stock,JPY,9983.T,9983.T
+4063.T,Shin-Etsu Chemical,TSE,stock,JPY,4063.T,4063.T
+8058.T,Mitsubishi Corp.,TSE,stock,JPY,8058.T,8058.T
+6098.T,Recruit Holdings,TSE,stock,JPY,6098.T,6098.T
+7267.T,Honda Motor,TSE,stock,JPY,7267.T,7267.T
+4502.T,Takeda Pharmaceutical,TSE,stock,JPY,4502.T,4502.T
+0700.HK,Tencent,HKEX,stock,HKD,0700.HK,0700.HK
+9988.HK,Alibaba Group,HKEX,stock,HKD,9988.HK,9988.HK
+0005.HK,HSBC Holdings (HK),HKEX,stock,HKD,0005.HK,0005.HK
+1299.HK,AIA Group,HKEX,stock,HKD,1299.HK,1299.HK
+0941.HK,China Mobile,HKEX,stock,HKD,0941.HK,0941.HK
+3690.HK,Meituan,HKEX,stock,HKD,3690.HK,3690.HK
+1810.HK,Xiaomi,HKEX,stock,HKD,1810.HK,1810.HK
+0388.HK,Hong Kong Exchanges & Clearing,HKEX,stock,HKD,0388.HK,0388.HK
+2318.HK,Ping An Insurance,HKEX,stock,HKD,2318.HK,2318.HK
+0939.HK,China Construction Bank,HKEX,stock,HKD,0939.HK,0939.HK
+1398.HK,ICBC (HK),HKEX,stock,HKD,1398.HK,1398.HK
+0883.HK,CNOOC,HKEX,stock,HKD,0883.HK,0883.HK
+0016.HK,Sun Hung Kai Properties,HKEX,stock,HKD,0016.HK,0016.HK
+0001.HK,CK Hutchison,HKEX,stock,HKD,0001.HK,0001.HK
+9618.HK,JD.com,HKEX,stock,HKD,9618.HK,9618.HK
+600519.SS,Kweichow Moutai,SSE,stock,CNY,600519.SS,600519.SS
+601398.SS,ICBC,SSE,stock,CNY,601398.SS,601398.SS
+600036.SS,China Merchants Bank,SSE,stock,CNY,600036.SS,600036.SS
+601318.SS,Ping An Insurance (A),SSE,stock,CNY,601318.SS,601318.SS
+600900.SS,China Yangtze Power,SSE,stock,CNY,600900.SS,600900.SS
+601288.SS,Agricultural Bank of China,SSE,stock,CNY,601288.SS,601288.SS
+600276.SS,Jiangsu Hengrui Pharmaceuticals,SSE,stock,CNY,600276.SS,600276.SS
+601857.SS,PetroChina,SSE,stock,CNY,601857.SS,601857.SS
+600030.SS,CITIC Securities,SSE,stock,CNY,600030.SS,600030.SS
+601988.SS,Bank of China,SSE,stock,CNY,601988.SS,601988.SS
+600028.SS,Sinopec,SSE,stock,CNY,600028.SS,600028.SS
+601166.SS,Industrial Bank,SSE,stock,CNY,601166.SS,601166.SS
+600887.SS,Inner Mongolia Yili,SSE,stock,CNY,600887.SS,600887.SS
+601012.SS,LONGi Green Energy,SSE,stock,CNY,601012.SS,601012.SS
+600309.SS,Wanhua Chemical,SSE,stock,CNY,600309.SS,600309.SS
+IMO,Imperial Oil,NYSEAM,stock,USD,IMO,IMO
+BTG,B2Gold,NYSEAM,stock,USD,BTG,BTG
+SVM,Silvercorp Metals,NYSEAM,stock,USD,SVM,SVM
+UEC,Uranium Energy,NYSEAM,stock,USD,UEC,UEC
+UUUU,Energy Fuels,NYSEAM,stock,USD,UUUU,UUUU
+IWM,iShares Russell 2000 ETF,ARCA,etf,USD,IWM,IWM
+GLD,SPDR Gold Shares,ARCA,etf,USD,GLD,GLD
+EEM,iShares MSCI Emerging Markets ETF,ARCA,etf,USD,EEM,EEM
+XLF,Financial Select Sector SPDR,ARCA,etf,USD,XLF,XLF
+DIA,SPDR Dow Jones Industrial Average ETF,ARCA,etf,USD,DIA,DIA
+ARKK,ARK Innovation ETF,CBOEBZX,etf,USD,ARKK,ARKK
+ARKW,ARK Next Generation Internet ETF,CBOEBZX,etf,USD,ARKW,ARKW
+ARKG,ARK Genomic Revolution ETF,CBOEBZX,etf,USD,ARKG,ARKG
+ARKQ,ARK Autonomous Technology & Robotics ETF,CBOEBZX,etf,USD,ARKQ,ARKQ
+ARKF,ARK Fintech Innovation ETF,CBOEBZX,etf,USD,ARKF,ARKF
+NESN.SW,Nestle,EQ_OTHER,stock,CHF,NESN.SW,NESN.SW
+005930.KS,Samsung Electronics,EQ_OTHER,stock,KRW,005930.KS,005930.KS
+RELIANCE.NS,Reliance Industries,EQ_OTHER,stock,INR,RELIANCE.NS,RELIANCE.NS
+BHP.AX,BHP Group,EQ_OTHER,stock,AUD,BHP.AX,BHP.AX
+RY.TO,Royal Bank of Canada,EQ_OTHER,stock,CAD,RY.TO,RY.TO
+PL=F,Platinum,NYMEX,commodity,USD,PL=F,PL=F
+PA=F,Palladium,NYMEX,commodity,USD,PA=F,PA=F
+HO=F,Heating Oil,NYMEX,commodity,USD,HO=F,HO=F
+RB=F,RBOB Gasoline,NYMEX,commodity,USD,RB=F,RB=F
+KC=F,Coffee,ICE_FUT,commodity,USX,KC=F,KC=F
+SB=F,Sugar No. 11,ICE_FUT,commodity,USX,SB=F,SB=F
+CC=F,Cocoa,ICE_FUT,commodity,USD,CC=F,CC=F
+CT=F,Cotton,ICE_FUT,commodity,USX,CT=F,CT=F
+SHY,iShares 1-3 Year Treasury Bond ETF,UST,bond,USD,SHY,SHY
+IEF,iShares 7-10 Year Treasury Bond ETF,UST,bond,USD,IEF,IEF
+TLT,iShares 20+ Year Treasury Bond ETF,UST,bond,USD,TLT,TLT
+LQD,iShares iBoxx USD Investment Grade Corporate Bond ETF,CORP,bond,USD,LQD,LQD
+HYG,iShares iBoxx USD High Yield Corporate Bond ETF,CORP,bond,USD,HYG,HYG
+EUNH.DE,iShares Core EUR Govt Bond UCITS ETF,EUGOV,bond,EUR,EUNH.DE,EUNH.DE
+^STOXX50E,"EURO STOXX 50 (index, not a future)",EUREX,index,EUR,^STOXX50E,^STOXX50E
+^STOXX,"STOXX Europe 600 (index, not a future)",EUREX,index,EUR,^STOXX,^STOXX
+COPA.L,"WisdomTree Copper (ETC proxy, LSE)",LME,etf,USD,COPA.L,COPA.L
+NICK.L,"WisdomTree Nickel (ETC proxy, LSE)",LME,etf,USD,NICK.L,NICK.L
+ALUM.L,"WisdomTree Aluminium (ETC proxy, LSE)",LME,etf,USD,ALUM.L,ALUM.L

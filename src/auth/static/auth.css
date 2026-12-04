@@ -1,0 +1,78 @@
+/* Login pages and logout button. Colors and fonts are the variables of assets/style.css. */
+
+/* login, code and first start: navy page, logo in the centre, form below it.
+   The dark palette is the one of the top bar (same variable names, dark values). */
+.auth-page {
+    --paper: #0b1f33;
+    --card: #12304a;
+    --card-soft: #0f2a44;
+    --line: #1e3a56;
+    --ink: #ffffff;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #5eead4;
+    --accent-strong: #99f6e4;
+    --on-accent: #0b1f33;
+    --negative: #f87171;
+    background: var(--paper);
+    min-height: 100vh;
+}
+
+.auth-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+    padding: 12vh 16px 48px 16px;
+}
+.auth-logo { display: block; height: 48px; width: auto; }
+.auth-panel { width: 100%; max-width: 420px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+
+/* first start: QR code of the one-time codes (white quiet zone, needed by the scanners) */
+.auth-qr {
+    display: block;
+    width: 200px;
+    height: 200px;
+    margin: 18px auto 8px auto;
+    padding: 8px;
+    background: #ffffff;
+    border-radius: var(--radius-small);
+}
+.auth-secret { margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
+.auth-secret summary { cursor: pointer; }
+.auth-secret code { display: block; margin-top: 6px; color: var(--ink); word-break: break-all; }
+.auth-panel .field-label { margin-top: 18px; }
+
+.auth-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1rem;
+}
+.auth-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.auth-code { font-size: 1.4rem; letter-spacing: 0.3em; text-align: center; }
+.auth-submit { width: 100%; margin-top: 22px; padding: 11px 18px; font-size: 1rem; }
+
+/* logout: in the empty space on the right of the top bar */
+.auth-logout {
+    position: absolute;
+    z-index: 1001;
+    top: 15px;
+    right: max(28px, calc((100vw - 1240px) / 2 + 28px));
+}
+.auth-logout button {
+    padding: 6px 16px;
+    background: none;
+    border: 1px solid #94a3b8;
+    border-radius: 999px;
+    color: #ffffff;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.auth-logout button:hover { border-color: #5eead4; color: #5eead4; }
+@media (max-width: 760px) { .auth-logout { right: 16px; } }

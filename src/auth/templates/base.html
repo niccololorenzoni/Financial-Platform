@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ app_name }} - Sign in</title>
+    <link rel="icon" href="/assets/favicon.ico">
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/auth/static/auth.css">
+</head>
+<body class="auth-page">
+    <main class="auth-main">
+        <img class="auth-logo" src="/assets/farsight_logo_dark.svg" alt="{{ app_name }}">
+        <form class="panel auth-panel" method="post" autocomplete="off">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            {% block fields %}{% endblock %}
+            {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+            <button class="download-btn auth-submit" type="submit">{% block button %}{% endblock %}</button>
+        </form>
+    </main>
+</body>
+</html>
